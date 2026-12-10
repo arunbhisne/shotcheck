@@ -169,7 +169,11 @@ def on_manager(case_dir: Path, rec: dict) -> None:
 
 def timeline(case_dir: Path) -> list[dict]:
     p = Path(case_dir) / "trace.jsonl"
-    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()] if p.exists() else []
+    if not p.exists():
+        return []
+    # events are appended while the progress page reads: only lines with their newline are complete
+    whole = p.read_text(encoding="utf-8").rpartition("\n")[0]
+    return [json.loads(l) for l in whole.splitlines() if l.strip()]
 
 
 def _load(p: Path) -> Any:

@@ -11,7 +11,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import threading
 import unicodedata
 from dataclasses import asdict, dataclass
 from functools import lru_cache
@@ -1024,10 +1026,11 @@ class CaseStore:
 
     def save(self, case_id: str, name: str, data: Any) -> Path:
         p = self.case_dir(case_id) / name
-        if isinstance(data, str):
-            p.write_text(data, encoding="utf-8")
-        else:
-            p.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        text = data if isinstance(data, str) else json.dumps(data, ensure_ascii=False, indent=1)
+        # write beside it, then swap in: a reader (the progress page polls) never sees half a file
+        tmp = p.with_name(f".{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, p)
         on_saved(p.parent, name, data)  # the case's timeline
         return p
 

@@ -59,3 +59,10 @@ def test_a_run_index_lists_every_decision_across_cases(tmp_path):
     rows = [json.loads(l) for l in out.read_text().splitlines()]
     assert {r["case_id"] for r in rows} == {"X01", "X02"} and "ai_call" not in {r["step"] for r in rows}
     assert any(r["step"] == "flag" and r["case_id"] == "X01" for r in rows)
+
+
+def test_a_half_written_last_event_is_left_for_the_next_read(tmp_path):
+    """The progress page reads the trace while events are appended; a line without its newline isn't complete yet."""
+    from engine.trace import timeline
+    (tmp_path / "trace.jsonl").write_text('{"n": 1, "step": "recipe"}\n{"n": 2, "step": "pho', encoding="utf-8")
+    assert [e["n"] for e in timeline(tmp_path)] == [1]

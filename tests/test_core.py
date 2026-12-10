@@ -4,6 +4,8 @@ Every recipe and photo here is made-up (07-public-repo.md, "Before every commit"
 """
 
 
+import json
+
 import pytest
 from PIL import Image as PILImage
 
@@ -695,3 +697,31 @@ def test_the_recipe_reader_is_told_to_start_a_look_with_the_foods_own_colour():
     # the plate map's "tender roasted zucchini half-moons with light browned patches" had no colour, the food
     # list has no look for zucchini, and the plate search half-matched orange carrot half-moons
     assert "the food's own colour included even when no step names it" in WL.recipe_block()
+
+
+def test_a_case_file_read_while_it_is_being_saved_is_never_half_written(tmp_path):
+    """The progress page reads live.json while the worker saves it; a plain write let it read half a file."""
+    import threading
+
+    from engine.core import CaseStore
+    st = CaseStore(tmp_path, "R")
+    big = {"state": "running", "feed": ["a step that happened"] * 50000}
+    st.save("L001", "live.json", big)
+    stop, errors = threading.Event(), []
+
+    def write():
+        while not stop.is_set():
+            st.save("L001", "live.json", big)
+
+    w = threading.Thread(target=write)
+    w.start()
+    try:
+        for _ in range(400):
+            try:
+                assert st.load("L001", "live.json")["state"] == "running"
+            except json.JSONDecodeError as e:
+                errors.append(e)
+    finally:
+        stop.set()
+        w.join()
+    assert errors == []

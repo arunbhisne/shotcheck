@@ -42,7 +42,7 @@ More detail: [docs/how-it-works.md](docs/how-it-works.md) · design decisions: [
 
 | | |
 |---|---|
-| Automated tests | 274, no AI calls, about 20 s, run on every push |
+| Automated tests | 276, no AI calls, about 20 s, run on every push |
 | One fresh check, end to end | 13 to 16 minutes, $0.33 to $0.36 (two measured checks, nothing cached) |
 
 The accuracy evaluation ran on a private set of real menu photos and is not published here. How it was measured is in [docs/evaluation.md](docs/evaluation.md).
