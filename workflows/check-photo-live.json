@@ -1,0 +1,151 @@
+{
+ "id": "shotcheckLive0001",
+ "name": "check-photo-live",
+ "nodes": [
+  {
+   "id": "l-hook",
+   "name": "New check",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    300
+   ],
+   "webhookId": "5b0f6c1e-shotcheck-live-check",
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "shotcheck-check",
+    "responseMode": "responseNode",
+    "options": {}
+   }
+  },
+  {
+   "id": "l-reply",
+   "name": "Reply with the run",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ execution_id: $execution.id, workflow_id: $workflow.id }) }}",
+    "options": {}
+   }
+  },
+  {
+   "id": "l-child",
+   "name": "Check one case",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    440,
+    300
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "prcCheckOneCase1"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "run": "={{ $('New check').first().json.body.run }}",
+      "case_id": "={{ $('New check').first().json.body.case_id }}",
+      "mode": "typed"
+     },
+     "schema": [
+      {
+       "id": "run",
+       "displayName": "run",
+       "type": "string",
+       "required": false
+      },
+      {
+       "id": "case_id",
+       "displayName": "case_id",
+       "type": "string",
+       "required": false
+      },
+      {
+       "id": "mode",
+       "displayName": "mode",
+       "type": "string",
+       "required": false
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "l-fallback",
+   "name": "If the child failed: fallback",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    680,
+    420
+   ],
+   "onError": "continueRegularOutput",
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('New check').first().json.body.run }}/cases/{{ $('New check').first().json.body.case_id }}/finish_fallback",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ why: 'child workflow failed or timed out: ' + ($json.error?.message || '') }) }}",
+    "options": {
+     "timeout": 900000
+    }
+   }
+  }
+ ],
+ "connections": {
+  "New check": {
+   "main": [
+    [
+     {
+      "node": "Reply with the run",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reply with the run": {
+   "main": [
+    [
+     {
+      "node": "Check one case",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check one case": {
+   "main": [
+    [],
+    [
+     {
+      "node": "If the child failed: fallback",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all"
+ },
+ "active": false
+}

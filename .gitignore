@@ -1,0 +1,39 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.key
+*service-account*.json
+application_default_credentials.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Local data never lives in the repo. The engine reads it from SHOTCHECK_PRIVATE_DIR.
+/private/
+/runs/
+/cache/
+/data/
+
+# Photos: only free-licence test photos and docs images may be committed.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+!docs/images/**
+!test-set/public/**
+
+# Tools
+node_modules/
+.n8n/
+.DS_Store
+
+# Local tool settings
+.claude/

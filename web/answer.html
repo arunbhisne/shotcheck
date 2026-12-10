@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your answers</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1da;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --warn: #a34a1d; --soft: #eef3ef; --focus: #1f5fbf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a3a199; --line: #34332e;
+            --accent: #6fb38d; --accent-ink: #0e1a13; --warn: #e08a5f; --soft: #1f2a23; --focus: #7aa7ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .progress { color: var(--muted); }
+  header .bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  header .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .rule { padding: 8px 20px; color: var(--muted); font-size: 13px; background: var(--soft); border-bottom: 1px solid var(--line); }
+  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 20px; padding: 20px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .photo { padding: 0; overflow: hidden; position: relative; }
+  .photo .frame { height: calc(100vh - 190px); min-height: 360px; overflow: auto; display: flex; align-items: center; justify-content: center; cursor: zoom-in; background: #111; }
+  .photo .frame.zoomed { display: block; cursor: zoom-out; }
+  .photo img { max-width: 100%; max-height: 100%; display: block; }
+  .photo .frame.zoomed img { max-width: none; max-height: none; }
+  .photo .hint { position: absolute; bottom: 8px; left: 10px; color: #ddd; font-size: 12px; background: rgba(0,0,0,.5); padding: 2px 8px; border-radius: 10px; }
+  .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .recipe { padding: 16px 18px; max-height: 42vh; overflow: auto; }
+  .recipe h2 { font-size: 18px; margin: 0 0 4px; }
+  .recipe .meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .recipe pre { white-space: pre-wrap; font: inherit; margin: 0; }
+  .answer { padding: 16px 18px; }
+  .answer h3 { margin: 0 0 10px; font-size: 15px; }
+  .verdicts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .verdicts button { flex: 1; min-width: 120px; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.ghost { background: transparent; }
+  .problems { margin-top: 14px; display: none; }
+  .problems.show { display: block; }
+  .prob { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: start; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+  .prob .words { grid-column: 1 / -1; }
+  .prob input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+  .prob .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .prob .seg button { border: 0; border-radius: 0; padding: 8px 10px; }
+  .prob .mapped { grid-column: 1 / -1; margin-top: -4px; font-size: 12px; color: var(--muted); }
+  .prob .mapped.other { color: var(--warn); }
+  .note { width: 100%; margin-top: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+  .nav { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+  .nav .spacer { flex: 1; }
+  .saved { color: var(--accent); font-size: 13px; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--muted); }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Your answers</h1>
+  <span class="progress" id="progress">Loading…</span>
+  <div class="bar"><div id="bar"></div></div>
+</header>
+<div class="rule">Answer from the photo and the recipe only. You won't see any AI result on this page. Each case is timed quietly: that time is the by-hand baseline. Keys: <kbd>1</kbd> matches · <kbd>2</kbd> doesn't match · <kbd>3</kbd> not sure · <kbd>Enter</kbd> save and next.</div>
+<main id="main"><div class="empty">Loading the cases…</div></main>
+<datalist id="names"></datalist>
+
+<script>
+const state = { cases: [], i: 0, verdict: null, problems: [], t0: 0 };
+
+const el = (tag, attrs = {}, kids = []) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of [].concat(kids)) e.append(k instanceof Node ? k : document.createTextNode(k));
+  return e;
+};
+
+async function load() {
+  const r = await fetch("/api/answer/cases");
+  const data = await r.json();
+  state.cases = data.cases;
+  const dl = document.getElementById("names");
+  state.recipeNames = new Set();
+  data.cases.forEach(c => c.ingredients.forEach(n => state.recipeNames.add(n)));
+  [...state.recipeNames, ...data.word_list_names].forEach(n => dl.append(el("option", { value: n })));
+  const first = state.cases.findIndex(c => !c.answered);
+  show(first === -1 ? 0 : first);
+}
+
+function progress() {
+  const done = state.cases.filter(c => c.answered).length;
+  document.getElementById("progress").textContent = `Case ${state.i + 1} of ${state.cases.length} · ${done} answered`;
+  document.getElementById("bar").style.width = `${(100 * done / Math.max(1, state.cases.length))}%`;
+}
+
+async function show(i) {
+  state.i = Math.max(0, Math.min(i, state.cases.length - 1));
+  const c = state.cases[state.i];
+  const prev = await (await fetch(`/api/answer/${c.case_id}`)).json();
+  state.verdict = prev.verdict || null;
+  state.problems = (prev.problems || []).map(p => ({ ingredient: p.ingredient_text, kind: p.kind, words: p.words }));
+  state.note = prev.note || "";
+  state.t0 = performance.now();
+  render();
+}
+
+function render() {
+  const c = state.cases[state.i];
+  progress();
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  const frame = el("div", { class: "frame", onclick: () => frame.classList.toggle("zoomed") }, [el("img", { src: `/photo/${c.photo}`, alt: "Dish photo" })]);
+  main.append(el("section", { class: "card photo" }, [frame, el("span", { class: "hint" }, "Click to see full size")]));
+
+  const recipe = el("section", { class: "card recipe" }, [
+    el("h2", {}, c.title || "Recipe"),
+    el("div", { class: "meta" }, `${c.country} · case ${state.i + 1}`),
+    c.recipe_english ? el("div", { style: "margin-bottom:8px" }, [el("button", { class: "ghost", onclick: () => { state.original = !state.original; render(); } },
+      state.original ? "Show English" : "Show the original")]) : "",
+    el("pre", {}, (c.recipe_english && !state.original) ? c.recipe_english : c.recipe_text),
+  ]);
+
+  const vbtn = (v, label, key) => el("button", { class: state.verdict === v ? "on" : "", onclick: () => setVerdict(v) }, `${label}`);
+  const probs = el("div", { class: "problems" + (state.verdict && state.verdict !== "matches" ? " show" : "") });
+  probs.append(el("div", { style: "font-size:13px;color:var(--muted);margin-bottom:8px" },
+    "For each problem: the ingredient (start typing; pick from the list or write your own), extra or missing, and a few words."));
+  state.problems.forEach((p, k) => probs.append(problemRow(p, k)));
+  probs.append(el("button", { class: "ghost", onclick: () => { state.problems.push({ ingredient: "", kind: "extra", words: "" }); render(); } }, "+ Add a problem"));
+
+  const note = el("input", { class: "note", type: "text", placeholder: "Anything else? (optional)", value: state.note || "" });
+  note.addEventListener("input", e => state.note = e.target.value);
+
+  const answer = el("section", { class: "card answer" }, [
+    el("h3", {}, "Does the photo match the recipe?"),
+    el("div", { class: "verdicts" }, [vbtn("matches", "Matches"), vbtn("doesnt_match", "Doesn't match"), vbtn("not_sure", "Not sure")]),
+    probs, note,
+    el("div", { class: "nav" }, [
+      el("button", { class: "ghost", onclick: () => show(state.i - 1) }, "← Back"),
+      el("span", { class: "spacer" }),
+      el("span", { class: "saved", id: "saved" }, c.answered ? "Saved" : ""),
+      el("button", { class: "primary", onclick: save }, "Save and next →"),
+    ]),
+  ]);
+  main.append(el("div", { class: "side" }, [recipe, answer]));
+}
+
+function problemRow(p, k) {
+  const mapped = el("div", { class: "mapped" }, "");
+  const input = el("input", { type: "text", list: "names", placeholder: "Ingredient, e.g. parsley", value: p.ingredient || "" });
+  let timer;
+  const lookup = async () => {
+    const v = input.value.trim();
+    if (!v) { mapped.textContent = ""; return; }
+    const r = await (await fetch(`/api/lookup?name=${encodeURIComponent(v)}`)).json();
+    mapped.className = "mapped" + (r.ids.length ? "" : " other");
+    mapped.textContent = r.ids.length ? `Counts as: ${r.names[0]}` : "Not in the word list: counts as \"other\" (your words are kept)";
+  };
+  input.addEventListener("input", e => { state.problems[k].ingredient = e.target.value; clearTimeout(timer); timer = setTimeout(lookup, 250); });
+  if (p.ingredient) lookup();
+  const seg = el("div", { class: "seg" }, ["extra", "missing"].map(kind =>
+    el("button", { class: p.kind === kind ? "on" : "", onclick: () => { state.problems[k].kind = kind; render(); } }, kind === "extra" ? "Extra" : "Missing")));
+  const words = el("input", { type: "text", class: "words", placeholder: "A few words, e.g. on top, left side", value: p.words || "" });
+  words.addEventListener("input", e => state.problems[k].words = e.target.value);
+  const del = el("button", { class: "ghost", title: "Remove", onclick: () => { state.problems.splice(k, 1); render(); } }, "✕");
+  return el("div", { class: "prob" }, [input, seg, del, words, mapped]);
+}
+
+function setVerdict(v) {
+  state.verdict = v;
+  if (v !== "matches" && state.problems.length === 0) state.problems.push({ ingredient: "", kind: "extra", words: "" });
+  render();
+}
+
+async function save() {
+  const c = state.cases[state.i];
+  if (!state.verdict) { alert("Pick matches, doesn't match or not sure first."); return; }
+  const seconds = (performance.now() - state.t0) / 1000;
+  const body = { verdict: state.verdict, problems: state.verdict === "matches" ? [] : state.problems, note: state.note || "", seconds };
+  const r = await fetch(`/api/answer/${c.case_id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { alert("Couldn't save: " + (await r.text())); return; }
+  c.answered = true;
+  const next = state.cases.findIndex((x, j) => j > state.i && !x.answered);
+  if (next !== -1) show(next);
+  else if (state.i < state.cases.length - 1) show(state.i + 1);
+  else { render(); document.getElementById("saved").textContent = "Saved. That was the last case."; }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Enter") { e.preventDefault(); save(); } return; }
+  if (e.key === "1") setVerdict("matches");
+  if (e.key === "2") setVerdict("doesnt_match");
+  if (e.key === "3") setVerdict("not_sure");
+  if (e.key === "Enter") save();
+});
+
+load().catch(err => { document.getElementById("main").innerHTML = `<div class="empty">Couldn't load the cases: ${err}</div>`; });
+</script>
+</body>
+</html>

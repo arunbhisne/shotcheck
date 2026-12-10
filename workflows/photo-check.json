@@ -1,0 +1,187 @@
+{
+ "id": "prcPhotoCheck001",
+ "name": "photo-check",
+ "nodes": [
+  {
+   "id": "p-start",
+   "name": "Start run",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "p-cases",
+   "name": "Cases",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8787/runs/run-1/cases?as=items&mode=typed",
+    "options": {}
+   }
+  },
+  {
+   "id": "p-loop",
+   "name": "One case at a time",
+   "type": "n8n-nodes-base.splitInBatches",
+   "typeVersion": 3,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "batchSize": 1,
+    "options": {}
+   }
+  },
+  {
+   "id": "p-child",
+   "name": "Check one case",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    680,
+    380
+   ],
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "prcCheckOneCase1"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "run": "={{ $json.run }}",
+      "case_id": "={{ $json.case_id }}",
+      "mode": "={{ $json.mode }}"
+     },
+     "schema": [
+      {
+       "id": "run",
+       "displayName": "run",
+       "type": "string",
+       "required": false
+      },
+      {
+       "id": "case_id",
+       "displayName": "case_id",
+       "type": "string",
+       "required": false
+      },
+      {
+       "id": "mode",
+       "displayName": "mode",
+       "type": "string",
+       "required": false
+      }
+     ]
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  },
+  {
+   "id": "p-fallback",
+   "name": "If the child failed: fallback",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    920,
+    520
+   ],
+   "onError": "continueRegularOutput",
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('One case at a time').item.json.run }}/cases/{{ $('One case at a time').item.json.case_id }}/finish_fallback",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ why: 'child workflow failed or timed out: ' + ($json.error?.message || '') }) }}",
+    "options": {
+     "timeout": 900000
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Start run": {
+   "main": [
+    [
+     {
+      "node": "Cases",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cases": {
+   "main": [
+    [
+     {
+      "node": "One case at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "One case at a time": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Check one case",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Check one case": {
+   "main": [
+    [
+     {
+      "node": "One case at a time",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "If the child failed: fallback",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "If the child failed: fallback": {
+   "main": [
+    [
+     {
+      "node": "One case at a time",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all"
+ },
+ "active": false
+}

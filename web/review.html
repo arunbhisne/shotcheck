@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review the flags</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1da;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --high: #b3261e; --medium: #b86e00; --low: #4d6b8a; --unsure: #6b6a64;
+    --box: #ff00ff; --soft: #eef3ef; --focus: #1f5fbf; --hit: #fff1b8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a3a199; --line: #34332e; --accent: #6fb38d;
+            --accent-ink: #0e1a13; --high: #ff8a80; --medium: #ffc266; --low: #9cc1e6; --unsure: #a3a199; --soft: #1f2a23; --focus: #7aa7ff; --hit: #3d3618; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  header .progress { color: var(--muted); }
+  header .bar { flex: 1; min-width: 120px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  header .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .rule { padding: 8px 20px; color: var(--muted); font-size: 13px; background: var(--soft); border-bottom: 1px solid var(--line); }
+  main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, 1fr); gap: 20px; padding: 20px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .pics { padding: 12px; display: grid; gap: 12px; }
+  .full { position: relative; line-height: 0; }
+  .full img { width: 100%; height: auto; border-radius: 6px; }
+  .full .box { position: absolute; border: 3px solid var(--box); border-radius: 4px; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+  .crop { display: flex; gap: 12px; align-items: flex-start; }
+  .crop img { max-width: 50%; max-height: 260px; border-radius: 6px; border: 1px solid var(--line); }
+  ul.recipe { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; }
+  .cap { color: var(--muted); font-size: 13px; }
+  .crop .cap { color: var(--muted); font-size: 13px; }
+  .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .flag { padding: 16px 18px; }
+  .sev { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; color: #fff; }
+  .sev.high { background: var(--high); } .sev.medium { background: var(--medium); } .sev.low { background: var(--low); } .sev.unsure { background: var(--unsure); }
+  .flag h2 { font-size: 19px; margin: 8px 0 6px; }
+  .flag dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; }
+  .flag dt { color: var(--muted); }
+  .flag dd { margin: 0; }
+  .note { background: var(--soft); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+  .note.grey, .card.grey { color: var(--muted); } .note.grey ul { margin: 6px 0 0 18px; padding: 0; }
+  .note.settled { border-left: 3px solid var(--medium); }
+  .decide { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .decide button { flex: 1; min-width: 100px; }
+  .decide button.on { background: var(--soft); color: var(--ink); border: 2px solid var(--accent); font-weight: 600; }
+  .decide button.on::before { content: "\2713  "; color: var(--accent); }
+  .saverow { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  button.save { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 11px 22px; }
+  button.save:disabled { opacity: .6; cursor: wait; }
+  .status { font-size: 14px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--soft); color: var(--muted); }
+  .status.ok { color: var(--accent); font-weight: 600; }
+  .status.warn { color: var(--medium); font-weight: 600; }
+  .flash { background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 4px 10px; font-weight: 600; font-size: 14px; }
+  details.casefile { padding: 12px 18px; }
+  details.casefile summary { cursor: pointer; font-weight: 600; }
+  details.casefile pre { white-space: pre-wrap; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 50vh; overflow: auto; }
+  .source { background: var(--soft); border-radius: 8px; padding: 10px 12px; margin-top: 12px; display: grid; gap: 6px; }
+  .source blockquote { margin: 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--accent); }
+  .de { color: var(--muted); font-size: 13px; }
+  .rtitle { margin: 8px 0 4px; }
+  details h3 { font-size: 14px; margin: 14px 0 6px; }
+  table.ing { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.ing td { padding: 4px 10px 4px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  ol.steps { padding-left: 22px; margin: 0; }
+  ol.steps li { margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; }
+  tr.hit td, ol.steps li.hit { background: var(--hit); }
+  ol.steps li.cited { outline: 2px solid var(--accent); }
+  textarea { width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); margin-top: 12px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .msg { color: var(--high); font-size: 13px; min-height: 1.2em; margin-top: 6px; }
+  .nav { display: flex; gap: 8px; margin-top: 12px; }
+  .nav .spacer { flex: 1; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--muted); }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Review the flags</h1>
+  <label>Run <select id="run"></select></label>
+  <span class="progress" id="progress"></span>
+  <span class="flash" id="flash" role="status" hidden></span>
+  <div class="bar"><div id="bar"></div></div>
+</header>
+<div class="rule" id="baserule">A person decides every flag. Nothing in any photo is ever changed. Each decision is timed quietly (review time per flag). Pick an answer, then press Save and next. Keys: <kbd>A</kbd> approve · <kbd>R</kbd> reject · <kbd>N</kbd> not sure (these only pick) · <kbd>⌘</kbd> <kbd>Enter</kbd> save and next · <kbd>←</kbd> <kbd>→</kbd> move without saving.</div>
+<div class="rule" id="realhint" hidden>Real photos only, each flag asked once. Is the flag right? Check the photo against the recipe from the website, shown below in English and German. Pick an answer, add a note, then press <strong>Save and next</strong>. Nothing is saved until you do. Keys: <kbd>A</kbd> right · <kbd>R</kbd> wrong (needs a note) · <kbd>N</kbd> not sure (these only pick) · <kbd>⌘</kbd> <kbd>Enter</kbd> save and next, even inside the note box. Letter keys pause while you type; <kbd>Esc</kbd> leaves the note box.</div>
+<main id="main"><div class="empty">Loading…</div></main>
+
+<script>
+const st = { run: null, items: [], quiet: [], i: 0, t0: 0, pick: null, note: "", flash: "" };
+const REAL = new URLSearchParams(location.search).get("real_flags") === "1";
+const LABELS = REAL ? { approve: "Right: a real problem", reject: "Wrong: false alarm", not_sure: "Not sure" }
+                    : { approve: "Approve", reject: "Reject", not_sure: "Not sure" };
+const el = (tag, attrs = {}, kids = []) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "style") e.setAttribute("style", v);
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of [].concat(kids)) e.append(k instanceof Node ? k : document.createTextNode(k ?? ""));
+  return e;
+};
+
+async function init() {
+  const runs = (await (await fetch("/api/review/runs")).json()).runs;
+  const sel = document.getElementById("run");
+  if (!runs.length) { document.getElementById("main").innerHTML = '<div class="empty">No runs yet.</div>'; return; }
+  runs.forEach(r => sel.append(el("option", { value: r }, r)));
+  const want = new URLSearchParams(location.search).get("run");
+  sel.value = runs.includes(want) ? want : runs[runs.length - 1];
+  sel.addEventListener("change", () => loadRun(sel.value));
+  loadRun(sel.value);
+}
+
+async function loadRun(run) {
+  st.run = run;
+  const d = await (await fetch(`/api/review/${encodeURIComponent(run)}/items${REAL ? "?real_flags=1" : ""}`)).json();
+  st.items = d.items; st.quiet = d.cases_without_flags;
+  const first = st.items.findIndex(x => !x.decision && !x.grey);
+  show(first === -1 ? 0 : first);
+}
+
+function progress() {
+  const real = st.items.filter(x => !x.grey), done = real.filter(x => x.decision).length;
+  const greys = st.items.length - real.length;
+  document.getElementById("progress").textContent =
+    `Item ${Math.min(st.i + 1, st.items.length)} of ${st.items.length} · ${done} of ${real.length} flags decided` +
+    (greys ? ` · ${greys} grey lines to glance at` : "") + ` · ${st.quiet.length} photos with no flags`;
+  document.getElementById("bar").style.width = `${100 * done / Math.max(1, real.length)}%`;
+}
+
+// An answer you've picked or typed but not saved is a draft. It's kept in this browser
+// (localStorage), so moving away, reloading or the engine stopping doesn't lose it.
+const draftKey = it => `shotcheck-draft:${st.run}/${it.case_id}/${it.key || it.flag.flag_id}`;
+function readDraft(it) { try { return JSON.parse(localStorage.getItem(draftKey(it))); } catch { return null; } }
+const sameAsSaved = it => !!it.decision && it.decision.decision === st.pick && (it.decision.note || "") === st.note.trim();
+
+function keepDraft() {
+  const it = st.items[st.i];
+  if (sameAsSaved(it) || (!st.pick && !st.note.trim())) localStorage.removeItem(draftKey(it));
+  else localStorage.setItem(draftKey(it), JSON.stringify({ pick: st.pick, note: st.note }));
+  status();
+}
+
+function show(i) {
+  st.i = Math.max(0, Math.min(i, st.items.length - 1));
+  st.t0 = performance.now();
+  const it = st.items[st.i];
+  const d = it ? readDraft(it) : null;
+  st.pick = d ? d.pick : (it?.decision?.decision || null);
+  st.note = d ? d.note : (it?.decision?.note || "");
+  render();
+}
+
+function render() {
+  progress();
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  if (!st.items.length) { main.append(el("div", { class: "empty" }, "No flags to review in this run.")); return; }
+  const it = st.items[st.i], f = it.flag;
+  const full = el("div", { class: "full" }, [el("img", { src: `/photo/${it.photo}`, alt: "Full photo" })]);
+  if (f.box) {
+    const [y0, x0, y1, x1] = f.box;
+    full.append(el("div", { class: "box", style: `top:${y0 / 10}%;left:${x0 / 10}%;height:${(y1 - y0) / 10}%;width:${(x1 - x0) / 10}%` }));
+  }
+  const pics = el("section", { class: "card pics" }, [full]);
+  if (it.crop) {
+    const name = it.crop.split("/").pop();
+    pics.append(el("div", { class: "crop" }, [
+      el("img", { src: `/evidence/${encodeURIComponent(st.run)}/${it.case_id}/${name}`, alt: "Close-up" }),
+      el("div", { class: "cap" }, "The close-up the AI was asked about (cut from the full-size photo, with a 15% margin).")]));
+  } else if (f.kind === "missing") {
+    pics.append(el("div", { class: "crop cap" }, "No close-up: a missing food is looked for tile by tile across the whole plate (a hunt)."));
+  }
+  main.append(pics);
+
+  if (it.grey) { main.append(greyCard(it)); return; }
+  const sevClass = f.status === "unsure" ? "unsure" : f.severity;
+  const title = f.status === "unsure" ? `Unsure: ${f.ingredient}`
+    : f.kind === "looks_different" ? `Looks different: ${f.ingredient}` : `${f.kind === "missing" ? "Missing" : "Extra"}: ${f.ingredient}`;
+  const btn = v => el("button", { class: `choice${st.pick === v ? " on" : ""}`, "data-v": v,
+    "aria-pressed": String(st.pick === v), onclick: () => pick(v) }, LABELS[v]);
+  const who = it.raised_by
+    ? "raised by " + it.raised_by.map(p => p === "head_qa" ? "the Head QA" : "the rules").join(" and ")
+    : `decided by ${it.chosen === "head_qa" ? "the Head QA" : "the rules"}`;
+  let noteArea = "";
+  if (REAL) {
+    const box = el("textarea", { id: "note", rows: "3",
+      placeholder: "Your note: why it's wrong (needed for \"Wrong\"), or anything else you notice." });
+    box.value = st.note;
+    box.addEventListener("input", () => { st.note = box.value; keepDraft(); });
+    noteArea = el("div", {}, [box, el("div", { class: "cap" },
+      "To speak instead of typing: click in the box, then press the microphone key (or Fn twice). Your Mac types what you say.")]);
+  }
+  const flash = document.getElementById("flash");
+  flash.textContent = st.flash; flash.hidden = !st.flash; st.flash = "";
+  const flag = el("section", { class: "card flag" }, [
+    el("span", { class: `sev ${sevClass}` }, f.status === "unsure" ? "unsure" : f.severity),
+    el("h2", {}, title),
+    el("div", {}, f.sentence || ""),
+    REAL ? sourceBox(it) : "",
+    el("dl", {}, [
+      el("dt", {}, "Why this severity"), el("dd", {}, f.severity_reason || "—"),
+      REAL ? "" : el("dt", {}, "Recipe line"), REAL ? "" : el("dd", {}, f.recipe_line || (f.kind === "extra" ? "Not in the recipe" : "—")),
+      el("dt", {}, "Case"), el("dd", {}, `${it.case_id} · checked against ${it.target_version} · ${who}`),
+    ]),
+    f.settled ? el("div", { class: "note settled" }, [el("strong", {}, "Settled by the AI manager: "),
+      "the checks disagreed, so it took one more look and went with the majority (",
+      Object.entries(f.settled.tally).map(([k, n]) => `${k}: ${n}`).join(", "), "). Check it."]) : "",
+    f.edit_note ? el("div", { class: "note" }, [el("strong", {}, "Edit note: "), f.edit_note]) : "",
+    (it.notes || []).length ? el("div", { class: "note grey" }, [el("strong", {}, "Also on this photo, not checked: "),
+      el("ul", {}, it.notes.map(n => el("li", {}, n)))]) : "",
+    noteArea,
+    el("div", { class: "decide" }, [btn("approve"), btn("reject"), btn("not_sure")]),
+    el("div", { class: "saverow" }, [
+      el("button", { class: "save", id: "save", onclick: saveAndNext }, "Save and next"),
+      el("span", { class: "cap" }, "or ⌘ Enter")]),
+    el("div", { class: "status", id: "status", role: "status" }, ""),
+    el("div", { class: "msg", id: "msg", role: "alert" }, ""),
+    el("div", { class: "nav" }, [
+      el("button", { onclick: () => show(st.i - 1) }, "← Back"), el("span", { class: "spacer" }),
+      el("button", { onclick: () => show(st.i + 1) }, "Skip →")]),
+    el("div", { class: "cap" }, "Back and Skip don't save. A draft you leave stays on this computer until you save it."),
+  ]);
+  const cf = el("details", { class: "card casefile" }, [el("summary", {}, "Case file: the investigation, step by step"), el("pre", {}, it.case_file || "")]);
+  // the flag followed back, step by step, to the AI's own answers
+  const howBox = el("div", {}, "Loading…");
+  const how = el("details", { class: "card casefile" }, [el("summary", {}, "How did we get here? This flag, traced back"), howBox]);
+  how.addEventListener("toggle", () => { if (how.open) traceInto(howBox, it); }, { once: true });
+  const rows = it.recipe_rows || [];
+  const read = rows.length ? el("details", { class: "card casefile" }, [
+    el("summary", {}, `How ShotCheck's AI read the recipe (${rows.length} foods)`),
+    el("ul", { class: "recipe" }, rows.map(r => el("li", {}, [
+      el("strong", {}, r.kind || ""), ` (${r.name_in_recipe || ""})`,
+      r.looks_like ? el("span", { class: "cap" }, ` · ${r.looks_like}`) : "",
+      r.visible === "wont_see" ? el("span", { class: "cap" }, " · won't be seen on the plate") : ""])))]) : "";
+  main.append(el("div", { class: "side" }, [flag, REAL ? recipeCard(it) : "", read, how, cf]));
+  status();
+}
+
+async function traceInto(box, it) {
+  try {
+    const q = `?flag=${encodeURIComponent(it.flag.flag_id)}&path=${encodeURIComponent(it.flag.path || it.chosen)}`;
+    const x = await (await fetch(`/api/trace/${encodeURIComponent(st.run)}/${it.case_id}${q}`)).json();
+    if (x.error) { box.textContent = x.error; return; }
+    const li = (t) => el("li", {}, t);
+    box.innerHTML = "";
+    box.append(el("ol", { class: "trace" }, [
+      ...x.verdicts.map(v => li([el("strong", {}, `Verdict by the ${v.decided_by}: `), `${v.watch_id} ${v.verdict}. ${v.sentence || ""}`])),
+      ...x.manager_calls.map(m => li([el("strong", {}, `AI manager called ${m.tool}: `), m.reason || ""])),
+      ...x.checks.map(c => li([el("strong", {}, `Check ${c.evidence_id} (${c.type}): `),
+        `answers ${JSON.stringify(c.answers ?? "—")} → ${c.reading} → ${c.result}`,
+        c.settled ? ` · settled by the AI manager (${Object.entries(c.settled.tally).map(([k, n]) => `${k}: ${n}`).join(", ")})` : "",
+        c.replaces ? ` · re-asks ${c.replaces}` : "",
+        el("ul", {}, (c.ai_calls || []).map(a => li(`AI call ${a.call_id}: ${a.model || "?"}, ${a.prompt || "?"}` +
+          (a.cache_hit ? ", from the cache" : "") + ` · file ${a.raw_file || "missing"}`)))])),
+    ]));
+  } catch (e) { box.textContent = "The trace needs ShotCheck's engine running."; }
+}
+
+// a grey line is shown, never counted. A person can glance and move on, or say it should be a flag.
+function greyCard(it) {
+  const f = it.flag;
+  const title = f.kind === "lookalike_not_checked" ? `Look-alike, not checked: ${f.ingredient}` : `Cleared by the AI manager: ${f.ingredient}`;
+  const said = it.decision ? `Your answer: ${it.decision.decision === "should_flag" ? "should be a flag" : "fine as it is"}.` : "";
+  const flash = document.getElementById("flash");
+  flash.textContent = st.flash; flash.hidden = !st.flash; st.flash = "";
+  return el("div", { class: "side" }, [el("section", { class: "card flag grey" }, [
+    el("span", { class: "sev unsure" }, "grey line"),
+    el("h2", {}, title),
+    el("div", {}, f.sentence || ""),
+    el("dl", {}, [el("dt", {}, "Why"), el("dd", {}, f.severity_reason || "—"),
+                  el("dt", {}, "Case"), el("dd", {}, `${it.case_id} · checked against ${it.target_version}`)]),
+    el("div", { class: "cap" }, "Not a flag and not counted. Glance at the photo; if it's a real problem, say so."),
+    el("div", { class: "decide" }, [
+      el("button", { class: "choice", onclick: () => greyAnswer("approve") }, "Fine as it is"),
+      el("button", { class: "choice", onclick: () => greyAnswer("should_flag") }, "Should be a flag")]),
+    el("div", { class: "cap" }, said),
+    el("div", { class: "nav" }, [
+      el("button", { onclick: () => show(st.i - 1) }, "← Back"), el("span", { class: "spacer" }),
+      el("button", { onclick: () => show(st.i + 1) }, "Next →")]),
+  ]), el("details", { class: "card casefile" }, [el("summary", {}, "Case file: the investigation, step by step"), el("pre", {}, it.case_file || "")])]);
+}
+
+async function greyAnswer(v) {
+  const it = st.items[st.i];
+  try {
+    const r = await fetch(`/api/review/${encodeURIComponent(st.run)}/${it.case_id}/${it.flag.flag_id}`, { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: v, seconds: (performance.now() - st.t0) / 1000, flag_key: it.flag.flag_key, note: "" }) });
+    if (!r.ok) throw new Error(await r.text());
+    it.decision = { decision: v, at: new Date().toISOString() };
+    st.flash = "✓ Saved.";
+    show(st.i + 1);
+  } catch (e) { st.flash = "Not saved: ShotCheck's engine isn't running."; render(); }
+}
+
+function status() {
+  const s = document.getElementById("status");
+  const it = st.items[st.i];
+  if (!s || !it) return;
+  const saved = it.decision;
+  if (saved && sameAsSaved(it)) {
+    const at = saved.at ? ` at ${new Date(saved.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "";
+    s.className = "status ok";
+    s.textContent = `✓ Saved${at}: ${LABELS[saved.decision]}${saved.note ? ", with your note" : ""}.`;
+  } else if (saved) {
+    s.className = "status warn";
+    s.textContent = `You changed this answer. It's still saved as "${LABELS[saved.decision]}" until you press Save and next.`;
+  } else if (st.pick || st.note.trim()) {
+    s.className = "status warn";
+    s.textContent = "Not saved yet. Press Save and next when you're done.";
+  } else {
+    s.className = "status";
+    s.textContent = "Not answered yet. Pick an answer, add a note if you like, then press Save and next.";
+  }
+}
+
+function pick(v) {
+  st.pick = v;
+  document.querySelectorAll("button.choice").forEach(b => {
+    const on = b.dataset.v === v;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+  msg("");
+  keepDraft();
+}
+
+function foodWords(it) {
+  const f = it.flag, c = it.citation || {};
+  return `${c.name_in_recipe || ""} ${f.recipe_line || ""} ${(f.ingredient || "").replace(/_/g, " ")}`
+    .toLowerCase().split(/[\s,\/()_-]+/).filter(w => w.length >= 4);
+}
+
+function sourceBox(it) {
+  const f = it.flag, c = it.citation, r = it.recipe, ment = it.mentions || [];
+  const kids = [el("strong", {}, "Where this comes from")];
+  if (!r) {
+    kids.push(el("div", {}, "The recipe file for this photo is missing, so this flag can't be checked here. Choose Not sure."));
+  } else if (f.kind === "missing" && c && c.step_n) {
+    const s = r.steps[c.step_n - 1];
+    kids.push(el("div", {}, `ShotCheck expects ${c.name_in_recipe || f.ingredient} on the plate because of step ${c.step_n}${s.title ? ` (${s.title})` : ""}:`));
+    kids.push(el("blockquote", {}, [el("div", {}, s.en), el("div", { class: "de" }, `German, the exact words: “${c.quote}”`)]));
+    kids.push(el("div", { class: "cap" }, "Steps that name the food are yellow in the recipe below. Is the food on the plate in the photo? If yes, the flag is wrong."));
+  } else if (f.kind === "missing" && c && c.source === "inferred") {
+    kids.push(el("div", {}, "The recipe never says this outright. ShotCheck guessed it should be on the plate. Check the recipe below: if it isn't there, the flag is wrong."));
+  } else if (f.kind === "missing") {
+    kids.push(el("div", {}, `ShotCheck expects it from the ingredient “${f.recipe_line || f.ingredient}”. Check the recipe below.`));
+  } else {
+    kids.push(el("div", {}, "ShotCheck saw this food in the photo and found no line for it in the recipe."));
+    kids.push(el("div", {}, ment.length
+      ? `But a matching word appears in step ${ment.join(", ")} (yellow below). If the recipe does use this food, the flag is wrong.`
+      : "Check the ingredients and steps below. If the recipe does use this food, the flag is wrong."));
+  }
+  return el("div", { class: "source" }, kids);
+}
+
+function recipeCard(it) {
+  const r = it.recipe;
+  if (!r) return "";
+  const ment = new Set(it.mentions || []), cited = it.citation?.step_n, words = foodWords(it);
+  const hit = text => words.some(w => text.toLowerCase().includes(w));
+  return el("details", { class: "card casefile", open: "" }, [
+    el("summary", {}, "The recipe from the website (English, with the German original)"),
+    el("div", { class: "rtitle" }, [el("strong", {}, r.title_en), el("span", { class: "cap" }, ` · ${r.title} · for ${r.servings} people · `),
+      r.page_url ? el("a", { href: r.page_url, target: "_blank", rel: "noopener" }, "open the page") : ""]),
+    el("h3", {}, "Ingredients"),
+    el("table", { class: "ing" }, r.ingredients.map(g => el("tr", { class: hit(`${g.en} ${g.de}`) ? "hit" : "" },
+      [el("td", {}, g.en), el("td", { class: "de" }, g.de)]))),
+    r.pantry_en ? el("div", { class: "cap" }, `From your pantry (not delivered): ${r.pantry_en}`) : "",
+    el("h3", {}, "Steps"),
+    el("ol", { class: "steps" }, r.steps.map(s => el("li", { class: `${s.n === cited ? "cited " : ""}${ment.has(s.n) ? "hit" : ""}` }, [
+      s.title ? el("strong", {}, `${s.title}. `) : "", s.en, el("div", { class: "de" }, s.de)]))),
+  ]);
+}
+
+function msg(text) { const m = document.getElementById("msg"); if (m) m.textContent = text; }
+
+async function saveAndNext() {
+  const it = st.items[st.i];
+  if (!it) return;
+  if (it.grey) { show(st.i + 1); return; }
+  const note = st.note.trim(), box = document.getElementById("note");
+  if (!st.pick) { msg(`Pick an answer first: ${Object.values(LABELS).join(", ")}.`); return; }
+  if (REAL && st.pick === "reject" && !note) {
+    msg("Say why it's wrong first: type or speak a short note, then press Save and next.");
+    box.focus();
+    return;
+  }
+  const n = st.i + 1;
+  if (!sameAsSaved(it)) {
+    const btn = document.getElementById("save");
+    btn.disabled = true; btn.textContent = "Saving…";
+    let r = null;
+    try {
+      r = await fetch(`/api/review/${encodeURIComponent(st.run)}/${it.case_id}/${encodeURIComponent(it.key || it.flag.flag_id)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision: st.pick, seconds: (performance.now() - st.t0) / 1000, flag_key: it.flag.flag_key, note }) });
+    } catch { r = null; }
+    if (!r || !r.ok) {
+      btn.disabled = false; btn.textContent = "Save and next";
+      msg(r ? `Not saved: ${await r.text()}`
+            : "Not saved: ShotCheck's engine isn't running. Your answer and note stay here. Ask Claude to start the engine, then press Save and next again.");
+      return;
+    }
+    it.decision = { decision: st.pick, note, at: new Date().toISOString() };
+    localStorage.removeItem(draftKey(it));
+    st.flash = `✓ Saved flag ${n}: ${LABELS[st.pick]}${note ? ", with your note" : ""}.`;
+  }
+  const after = st.items.findIndex((x, j) => j > st.i && !x.decision);
+  const next = after !== -1 ? after : st.items.findIndex(x => !x.decision);
+  if (next === -1) {
+    st.flash = `${st.flash} All ${st.items.length} flags are answered. You're done.`.trim();
+    show(st.i);
+  } else show(next);
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); saveAndNext(); return; }
+  if (e.target.closest && e.target.closest("textarea, input, select")) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "a" || e.key === "A") pick("approve");
+  if (e.key === "r" || e.key === "R") pick("reject");
+  if (e.key === "n" || e.key === "N") pick("not_sure");
+  if (e.key === "ArrowRight") show(st.i + 1);
+  if (e.key === "ArrowLeft") show(st.i - 1);
+});
+if (REAL) { document.getElementById("realhint").hidden = false; document.getElementById("baserule").hidden = true; }
+init();
+</script>
+</body>
+</html>

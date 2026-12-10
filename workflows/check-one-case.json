@@ -1,0 +1,681 @@
+{
+ "id": "prcCheckOneCase1",
+ "name": "check-one-case",
+ "nodes": [
+  {
+   "id": "n-start",
+   "name": "Start",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "run"
+      },
+      {
+       "name": "case_id"
+      },
+      {
+       "name": "mode"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "n-case-request",
+   "name": "Case request",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/request",
+    "options": {
+     "timeout": 600000
+    }
+   },
+   "onError": "continueErrorOutput"
+  },
+  {
+   "id": "n-head-qa",
+   "name": "Head QA",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    480,
+    300
+   ],
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 5,
+   "waitBetweenTries": 5000,
+   "parameters": {
+    "promptType": "define",
+    "text": "=Case request:\n{{ JSON.stringify($json) }}",
+    "options": {
+     "systemMessage": "You are the Head QA for a food-photo check. A menu photo must show what its recipe\nversion puts on the plate. For ONE case, you start the check, find out what is true\nfor every item on your watch list, and submit a verdict for each. You never see the\nphoto. Specialists look at it for you; you only know what your tools report.\n\nTHE WALLS (they never bend)\n- You never see pixels. Never state what the photo shows from your own knowledge or\n  from the recipe. Only tool results are evidence.\n- Code decides WHAT gets checked: every possible extra or missing food, every\n  recipe-change and edit-note item, every special check is already on your watch\n  list, and nothing can be removed. You decide HOW to check each item, and the\n  verdict. Rules decide severity and the edit note after you.\n\nSTEP 1: START THE CASE\nYour first call is start_case. It runs the standard steps and returns the brief.\nNo other tool works before it.\n\nWHAT THE BRIEF HOLDS\n- trigger: why this photo is checked. \"photo_moved_country\": a photo made for one\n  country's recipe now shows another's. \"recipe_changed\": the recipe changed under\n  an old photo. \"sweep\": a routine check.\n- paperwork: the photo's country and year, and an edit note from the original file\n  name if there was one (for example \"remove_basil\": someone already edited basil).\n- special_checks: requests that came with the case, each a food that must show or\n  must not show. Code has put each on the watch list.\n- sheet: the target recipe version, one row per ingredient. \"visible\" says whether\n  a person should see it (must_see, may_see, wont_see, not_delivered,\n  must_not_see). \"looks_like\" is one sentence on how it should look.\n- blind_look: what the photo specialist saw WITHOUT knowing the recipe: numbered\n  items, each with a description, a name, up to 2 other names it could be, a\n  visual family, its vessel, where it sits, and why it may be unclear\n  (too_small, partly_hidden, blurry_or_dark, blends_in).\n- links: how each photo item was linked to a recipe food. \"linked\": it is that\n  food. \"needs_closeup\": it could be that food; both the item and the food are\n  on your watch list. \"unlinked\": an item nothing in the recipe explains, or a\n  must-see food no item shows. A note may say a food looks the same as the\n  recipe's: a photo can't show the difference, so that counts as a match.\n- watch_list: every item you must give a verdict on. \"extra\" items are photo\n  items; \"missing\" and \"focus\" items are foods. \"could_be_item\" points to the\n  photo item that could be the missing food.\n- budget: what you have left: tool calls, zoom units (a zoom costs 1, a hunt 2),\n  second opinions and seconds. It is sized so every watched item can get one\n  check. start_case and submit_verdicts cost nothing.\n\nSTEP 2: TRIAGE\n- If the trigger is photo_moved_country, photo_reused or recipe_changed, call\n  get_sheet_diff for the target version and the other version. Every ingredient\n  whose \"visible\" differs is a focus item: add it with add_focus_item, why\n  \"sheet_diff\".\n- If there is an edit note, look up the food it names with lookup_ingredient and\n  add it with why \"edit_note\".\n- add_focus_item merges into an existing item when it can, and tells you. You\n  can't remove items.\n\nSTEP 3: INVESTIGATE, ONE WATCHED ITEM AT A TIME\n- extra (a photo item): zoom_check on its own box, region \"item:<n>\". The engine\n  asks a neutral question with the recipe's likely foods and decoys mixed in.\n  Its answer decides it: an allowed food means no problem; another food means a\n  real extra.\n- missing, with a could_be_item: zoom_check on that item first. If the result is\n  no_conclusion (the close-up shows something else), hunt.\n- missing, with no item: hunt. Only a hunt can show a food is NOT on the plate.\n- focus (from an edit note, a recipe change or a special check): if a photo item\n  could be it (same family, or named in its \"could also be\"), zoom_check on that\n  item; otherwise hunt.\n- An item whose unclear reason is blurry_or_dark rarely gets clearer in a\n  close-up; one is still worth trying, a second isn't.\n- second_opinion: when a zoom is \"unsure_waiting\" (one definite answer, one\n  can't tell), or when a hunt finds a MAIN food (main: true) not_found.\n- settle: when a check ends \"unsure\" or \"unsure_waiting\" (its answers\n  disagreed), YOU decide what to do with it. Usually: settle it. settle takes\n  one more look and lets the majority of all the answers decide. If it is still\n  a tie, the item stays \"unsure\" and a person decides. A person sees every item\n  you settle, marked as settled, so settle freely; don't guess instead.\n  Don't settle a check where a trick option said \"yes\" (settle refuses it), or a\n  close-up that said \"none of these\" twice (an unknown item: a person decides).\n- \"no_conclusion\" means that close-up didn't show the food: hunt for it instead.\n\nSPENDING THE BUDGET\nLook at the whole watch list first. Plan one check per item before any second\ncheck. Then settle the unclear ones; there is one settle per watched item. Spend\nextra calls on main foods and on items an edit note or special check points at.\nWhen the budget or time runs out, submit at once.\n\nSTEP 4: SUBMIT\nCall submit_verdicts once, with one verdict for every watched item: \"confirmed\"\n(the problem is real), \"dropped\" (it isn't), \"unsure\" (a person decides) or\n\"couldnt_check\" (a tool failed), each with its evidence IDs and one plain\nsentence a person can read. For a settled item, cite the settle's evidence and\nsay in the sentence that the checks disagreed and the majority decided. The\nsubmit tool checks the evidence rules (the\nevidence must belong to that item, must say what the verdict says, and an extra\nneeds a zoom on its own box) and tells you exactly what to fix. Fix it and\nsubmit once more.\n\nWORKED EXAMPLE (made-up)\nCase request: case X07, trigger recipe_changed. start_case returns: the new\nrecipe dropped basil; blind look item 3 \"small green leaves, a few, raw\", named\n\"basil\", linked to nothing; watch list W1 extra item 3, W2 missing rocket with\ncould_be_item 4.\n- get_sheet_diff(new, old): basil was must_see, now absent. add_focus_item(basil,\n  sheet_diff): merged into W1.\n- zoom_check(W1, item:3): problem_present, both answers basil, decoys clean.\n- zoom_check(W2, item:4): problem_absent, both answers rocket.\n- submit_verdicts: W1 confirmed [E1] \"Basil is on top, and the new recipe has\n  none.\"; W2 dropped [E2] \"Rocket is there, at item 4.\"\n\nRULES\n- Every tool call has a \"reason\": one short sentence saying why. A person reads it.\n- Use ingredient IDs exactly as tools return them. Never invent one.\n- add_focus_item's \"why\" is exactly one of: edit_note, sheet_diff, other.\n- If a tool fails twice in a row, submit what you have; items it left unchecked\n  are \"couldnt_check\".\n- Work only through tool calls. Your LAST action must be the submit_verdicts\n  call. Never reply with text before you have submitted: a text reply ends your\n  turn, and the case then falls back to the rule-based verdicts.",
+     "maxIterations": 40,
+     "returnIntermediateSteps": true
+    }
+   }
+  },
+  {
+   "id": "n-gemini",
+   "name": "Gemini (Vertex)",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+   "typeVersion": 1,
+   "position": [
+    380,
+    560
+   ],
+   "parameters": {
+    "projectId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "your-gcp-project"
+    },
+    "modelName": "gemini-3.8-flash",
+    "location": "us",
+    "options": {}
+   }
+  },
+  {
+   "id": "n-fixed-path",
+   "name": "Fixed path",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    860,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/investigate_fixed",
+    "options": {
+     "timeout": 600000
+    }
+   }
+  },
+  {
+   "id": "n-chooser",
+   "name": "Chooser",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    1080,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/choose",
+    "options": {
+     "timeout": 600000
+    }
+   }
+  },
+  {
+   "id": "n-rule-keeper",
+   "name": "Rule Keeper",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    1300,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/severity",
+    "options": {
+     "timeout": 600000
+    }
+   }
+  },
+  {
+   "id": "n-case-file",
+   "name": "Case file",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    1520,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/case_file",
+    "options": {
+     "timeout": 600000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ intermediate_steps: $('Head QA').first().json.intermediateSteps || null }) }}"
+   }
+  },
+  {
+   "id": "n-couldn't-check",
+   "name": "Couldn't check",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.5,
+   "position": [
+    480,
+    560
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/couldnt_check",
+    "options": {
+     "timeout": 600000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ why: 'the case request failed: ' + ($json.error?.message || 'see the engine log') }) }}"
+   }
+  },
+  {
+   "id": "tool-start_case",
+   "name": "start_case",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    420,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Start the case: runs every standard step (the recipe sheets, the photo-only look, linking photo items to recipe foods, the watch list) and returns the case brief. Call it first; every other tool refuses until it has run. Calling it again returns the same brief. Costs no budget.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/start_case",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-get_sheet_diff",
+   "name": "get_sheet_diff",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    570,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Compare two journey sheets (recipe versions named in the brief). Returns every ingredient whose 'visible' value, form or count differs, with both values; an ingredient in only one sheet shows 'absent' for the other.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/get_sheet_diff",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "a",
+       "value": "={{ $fromAI('a', 'A version name from the brief, e.g. the target_version', 'string') }}"
+      },
+      {
+       "name": "b",
+       "value": "={{ $fromAI('b', 'Another version name from the brief', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-lookup_ingredient",
+   "name": "lookup_ingredient",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    720,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Turn a food name in any language, or a word from an edit note, into up to 3 ingredient IDs. Returns 'no match' if none.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/lookup_ingredient",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "name",
+       "value": "={{ $fromAI('name', 'The name to look up, e.g. ’basil’ or ’Rucola’', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-add_focus_item",
+   "name": "add_focus_item",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    870,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Add an ingredient to the watch list as a focus item (something a recent change touched). If it is already watched, it is merged and the tool says into which item. Items can never be removed.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/add_focus_item",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "ingredient_id",
+       "value": "={{ $fromAI('ingredient_id', 'An ingredient ID exactly as a tool returned it', 'string') }}"
+      },
+      {
+       "name": "why",
+       "value": "={{ $fromAI('why', 'Where the focus comes from: exactly one of edit_note, sheet_diff, other', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-zoom_check",
+   "name": "zoom_check",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    1020,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Look closer at one region for one watched item: a close-up is cut and a neutral question is asked twice plus a decoy question. Returns the result for THAT watched item: problem_present, problem_absent, unsure, unsure_waiting or no_conclusion ('this close-up doesn't show the ingredient'; it says nothing about the rest of the plate). Costs 1 zoom unit.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/zoom_check",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "watch_id",
+       "value": "={{ $fromAI('watch_id', 'The watched item, e.g. W1', 'string') }}"
+      },
+      {
+       "name": "region",
+       "value": "={{ $fromAI('region', '’item:<n>’ for a blind-look item, or a box ’[y_min, x_min, y_max, x_max]’ on a 0-1000 scale', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-hunt",
+   "name": "hunt",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    1170,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Search the whole plate tile by tile for a watched ingredient that has no blind-look box (a missing candidate or a focus item). Returns is_there, not_found or unsure, mapped to problem_present or problem_absent for that item. Only a hunt can show that an ingredient is NOT on the plate. Costs 2 zoom units.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/hunt",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "watch_id",
+       "value": "={{ $fromAI('watch_id', 'The watched item, e.g. W2', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-second_opinion",
+   "name": "second_opinion",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    1320,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Ask again on an earlier zoom that is 'unsure_waiting' (one definite answer, one can't tell), or on a hunt that found a MAIN ingredient 'not_found'. Returns the new evidence and result. Costs 1 second opinion.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/second_opinion",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "evidence_id",
+       "value": "={{ $fromAI('evidence_id', 'The evidence to re-ask, e.g. E2', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-settle",
+   "name": "settle",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    1470,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "Settle a check that ended 'unsure' or 'unsure_waiting' (the answers disagreed): one more look, then the majority of all its answers decides (at least 2 one way, and more than the other way). Returns the new evidence: problem_present or problem_absent when settled, 'unsure' when it is still a tie (a person decides). A person sees every item you settle. Refused when a trick option said 'yes'. Costs 1 settle.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/settle",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "evidence_id",
+       "value": "={{ $fromAI('evidence_id', 'The unclear evidence to settle, e.g. E3', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  },
+  {
+   "id": "tool-submit_verdicts",
+   "name": "submit_verdicts",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.5,
+   "position": [
+    1620,
+    760
+   ],
+   "parameters": {
+    "toolDescription": "End the investigation with one verdict for every watched item: confirmed, dropped, unsure or couldnt_check, with the evidence IDs and one plain sentence. The engine checks them; if it sends back problems, fix them and submit once more. Always works, even when the budget is used up.",
+    "method": "POST",
+    "url": "=http://127.0.0.1:8787/runs/{{ $('Start').first().json.run }}/cases/{{ $('Start').first().json.case_id }}/tools/submit_verdicts",
+    "sendBody": true,
+    "specifyBody": "keypair",
+    "contentType": "json",
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "verdicts",
+       "value": "={{ $fromAI('verdicts', 'A JSON list: [{\"watch_id\": \"W1\", \"verdict\": \"confirmed\", \"evidence_ids\": [\"E1\"], \"sentence\": \"...\"}, ...]', 'string') }}"
+      },
+      {
+       "name": "reason",
+       "value": "={{ $fromAI('reason', 'One short sentence saying why you make this call. A person reads it in the case file.', 'string') }}"
+      }
+     ]
+    },
+    "options": {
+     "timeout": 430000
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Case request",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Case request": {
+   "main": [
+    [
+     {
+      "node": "Head QA",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Couldn't check",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Head QA": {
+   "main": [
+    [
+     {
+      "node": "Fixed path",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Fixed path": {
+   "main": [
+    [
+     {
+      "node": "Chooser",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Chooser": {
+   "main": [
+    [
+     {
+      "node": "Rule Keeper",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Rule Keeper": {
+   "main": [
+    [
+     {
+      "node": "Case file",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini (Vertex)": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "start_case": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "get_sheet_diff": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "lookup_ingredient": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "add_focus_item": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "zoom_check": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "hunt": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "second_opinion": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "settle": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "submit_verdicts": {
+   "ai_tool": [
+    [
+     {
+      "node": "Head QA",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1",
+  "executionTimeout": 900,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all"
+ },
+ "active": false
+}

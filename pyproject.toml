@@ -1,0 +1,32 @@
+[project]
+name = "shotcheck"
+version = "0.1.0"
+description = "Checks a dish photo against its recipe and flags food that is extra or missing. A person answers what it couldn't settle."
+requires-python = ">=3.12"
+dependencies = [
+  "google-genai>=3.2",
+  "fastapi>=0.118",
+  "uvicorn[standard]>=0.38",
+  "pillow>=12",
+  "python-dotenv>=1.0",
+  "httpx>=0.28",
+  "imagehash>=4.3",
+  "pypdf>=5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+engine = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

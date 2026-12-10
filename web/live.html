@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotCheck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23067a46'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+/* Shape rule: containers 18px, inner panels and inputs 12px, every button and chip is a pill. */
+:root {
+  --bg: #f1f4f0; --surface: #ffffff; --sunk: #f3f5f2; --sunk-2: #e6ebe4; --line: #e1e6df;
+  --ink: #13170f; --ink-2: #4b5446; --ink-3: #858d80;
+  --accent: #067a46; --accent-hover: #05663a; --accent-ink: #ffffff; --accent-soft: #e4f1e7; --lime: #91c11e;
+  --high: #c5352c; --high-soft: #fdecea; --medium: #a35f00; --medium-soft: #fcf1df; --ok: #2e7d32; --ok-soft: #e6f2e2;
+  --low: #6b7468; --low-soft: #eceeea; --ask: #2b63c6; --ask-soft: #e8effb;
+  --shadow: 0 1px 2px rgba(17, 20, 24, .04), 0 10px 30px -12px rgba(17, 20, 24, .10);
+  --shadow-lift: 0 2px 4px rgba(17, 20, 24, .05), 0 18px 40px -14px rgba(17, 20, 24, .18);
+  --scrim: rgba(12, 14, 18, .45);
+  --r: 18px; --r-in: 12px;
+  --ease: cubic-bezier(.16, 1, .3, 1); --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --pad: clamp(16px, 3.2vw, 40px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c100d; --surface: #141a15; --sunk: #1b221c; --sunk-2: #243026; --line: #26302a;
+    --ink: #ebf0ea; --ink-2: #a8b3a6; --ink-3: #727d70;
+    --accent: #5fc98d; --accent-hover: #7bd8a3; --accent-ink: #06200f; --accent-soft: #15301f; --lime: #a6d23a;
+    --high: #ff8b80; --high-soft: #3a1f1d; --medium: #f3b45a; --medium-soft: #372915; --ok: #6fd3a0; --ok-soft: #15301f;
+    --low: #a9b1a5; --low-soft: #232a24; --ask: #8db2f2; --ask-soft: #1a2638;
+    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 10px 30px -12px rgba(0, 0, 0, .5);
+    --shadow-lift: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 40px -14px rgba(0, 0, 0, .7);
+    --scrim: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100dvh;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* ---------- top bar */
+.bar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); }
+.bar-in { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); height: 64px; display: flex; align-items: center; gap: 20px; }
+.mark { display: flex; align-items: center; gap: 10px; font-weight: 680; font-size: 17px; letter-spacing: -.02em; text-decoration: none; }
+.mark i { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+.mark i svg { width: 14px; height: 14px; }
+.nav { display: flex; gap: 2px; margin-left: auto; align-items: center; font-size: 14.5px; padding: 4px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); }
+.nav a { text-decoration: none; color: var(--ink-2); padding: 7px 14px; border-radius: 999px; transition: color .15s, background-color .15s; white-space: nowrap; }
+.nav a:hover { color: var(--ink); background: var(--sunk); }
+.nav a[aria-current] { color: var(--ink); background: var(--sunk-2); font-weight: 600; }
+.engine { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; padding: 7px 12px 7px 10px;
+  border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); }
+.engine b { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+.engine.up b { background: var(--ok); animation: beat 2.4s var(--ease) infinite; }
+.engine.off b { background: var(--high); }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+
+main { max-width: 1200px; margin: 0 auto; padding: 48px var(--pad) 96px; }
+
+/* ---------- type */
+h1 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.04; letter-spacing: -.038em; font-weight: 700; margin: 0; }
+h2 { font-size: 20px; line-height: 1.25; letter-spacing: -.02em; font-weight: 650; margin: 0; }
+h3 { font-size: 16.5px; line-height: 1.3; letter-spacing: -.012em; font-weight: 650; margin: 0; }
+.lede { font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 54ch; margin: 14px 0 0; }
+.quiet { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.small { font-size: 14px; }
+
+/* ---------- buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0;
+  border-radius: 999px; background: var(--sunk-2); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none;
+  transition: background-color .15s, color .15s, transform .15s var(--ease), box-shadow .2s; white-space: nowrap; }
+.btn:hover { background: color-mix(in srgb, var(--sunk-2) 70%, var(--ink-3)); }
+.btn:active { transform: scale(.97); }
+.btn[disabled] { cursor: not-allowed; opacity: .4; transform: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not([disabled]) { background: var(--accent-hover); box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.btn.ghost:hover { background: var(--sunk); }
+.btn.big { min-height: 52px; padding: 0 26px; font-size: 16px; }
+.btn.sm { min-height: 34px; padding: 0 14px; font-size: 14px; }
+.btn .arrow { transition: transform .2s var(--ease); }
+.btn:hover:not([disabled]) .arrow { transform: translateX(3px); }
+.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; font-size: inherit; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); }
+
+/* ---------- new check: the composer */
+.intro { margin-bottom: 32px; }
+.composer { overflow: hidden; }
+.slots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.slot { padding: 22px 24px 20px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 440px auto; gap: 16px; min-width: 0; }
+.slot + .slot { box-shadow: inset 1px 0 0 var(--line); }
+.slot-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.slot-head h2 { font-size: 17px; }
+.slot-head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.state-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: var(--sunk); color: var(--ink-3); }
+.state-chip.ok { background: var(--ok-soft); color: var(--ok); animation: pop .35s var(--ease); }
+.state-chip svg { width: 12px; height: 12px; }
+.slot-body { position: relative; min-height: 0; border-radius: var(--r-in); }
+.slot-foot { min-height: 42px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+.slot-foot .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--sunk); }
+.seg button { border: 0; background: transparent; padding: 5px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+  transition: background-color .2s, color .2s, box-shadow .2s; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+select.pick { appearance: none; -webkit-appearance: none; background: var(--sunk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%23868d99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px;
+  border: 0; border-radius: 999px; padding: 6px 30px 6px 14px; font-size: 14px; max-width: 220px; cursor: pointer; color: var(--ink-2); }
+
+textarea.paste { width: 100%; height: 100%; resize: none; background: var(--sunk); border: 0; border-radius: var(--r-in); padding: 18px 20px;
+  font-size: 15px; line-height: 1.6; transition: background-color .2s, box-shadow .2s;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 35%, transparent); }
+textarea.paste::placeholder { color: var(--ink-3); }
+textarea.paste:focus { outline: none; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+
+.drop { position: absolute; inset: 0; border-radius: var(--r-in); background: var(--sunk); display: grid; place-items: center; text-align: center;
+  cursor: pointer; transition: background-color .2s, box-shadow .2s; overflow: hidden;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 35%, transparent); }
+.drop:hover { background: color-mix(in srgb, var(--sunk) 60%, var(--accent-soft)); }
+.drop.over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.drop .say { padding: 24px; max-width: 32ch; }
+.drop .say strong { display: block; font-size: 18px; letter-spacing: -.015em; line-height: 1.3; margin: 0 0 6px; }
+.drop .say span { font-size: 14.5px; color: var(--ink-2); }
+.drop .glyph { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 16px; display: grid; place-items: center; background: var(--surface);
+  color: var(--accent); box-shadow: var(--shadow); transition: transform .35s var(--ease); }
+.drop .glyph svg { width: 26px; height: 26px; }
+.drop:hover .glyph, .drop.over .glyph { transform: translateY(-4px); }
+.drop .types { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+.drop .types span { font-size: 12px; font-weight: 600; color: var(--ink-3); background: var(--surface); padding: 2px 9px; border-radius: 999px; }
+.photo-fill { position: absolute; inset: 0; border-radius: var(--r-in); overflow: hidden; background: var(--sunk); animation: fade .35s var(--ease); }
+.photo-fill img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* a recipe that has been read */
+.read { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: var(--r-in); background: var(--sunk); overflow: hidden;
+  animation: fade .35s var(--ease); }
+.read-top { padding: 18px 20px 14px; }
+.read-top .dish { font-size: 21px; font-weight: 680; letter-spacing: -.025em; line-height: 1.2; }
+.read-top .facts { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.read-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 18px; scrollbar-width: thin; scrollbar-color: var(--sunk-2) transparent;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.read-tabs { display: flex; gap: 4px; margin-top: 14px; }
+.read-tabs button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+  transition: background-color .2s, color .2s; }
+.read-tabs button:hover { color: var(--ink); }
+.read-tabs button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.read-list ul { list-style: none; margin: 0; padding: 0; }
+.read-list li { padding: 8px 0; font-size: 14.5px; line-height: 1.35; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px;
+  box-shadow: inset 0 -1px 0 var(--line); animation: rise .3s var(--ease) both; }
+.read-list li .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.read-list li .q { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.read-list ol { margin: 0; padding: 0; list-style: none; counter-reset: st; }
+.read-list ol li { grid-template-columns: 26px minmax(0, 1fr); counter-increment: st; line-height: 1.5; }
+.read-list ol li::before { content: counter(st); width: 22px; height: 22px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+  font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+.read-list .pantry { font-size: 13.5px; color: var(--ink-3); margin-top: 14px; }
+
+.reading { position: absolute; inset: 0; padding: 22px 20px; display: grid; align-content: start; gap: 12px; background: var(--sunk); border-radius: var(--r-in); }
+.reading p { margin: 0 0 8px; font-weight: 600; }
+.sk { height: 12px; border-radius: 999px; background: var(--sunk-2); animation: breathe 1.3s var(--ease-in-out) infinite alternate; }
+.sk:nth-child(odd) { animation-delay: .18s; }
+@keyframes breathe { from { opacity: 1; } to { opacity: .4; } }
+
+.composer-foot { display: flex; align-items: center; gap: 20px; padding: 18px 24px; box-shadow: inset 0 1px 0 var(--line); flex-wrap: wrap;
+  background: color-mix(in srgb, var(--surface) 70%, var(--sunk)); }
+.composer-foot .what { flex: 1; min-width: 240px; }
+.composer-foot .what b { display: block; font-weight: 650; }
+.composer-foot .what span { color: var(--ink-2); font-size: 14px; }
+
+.error { display: flex; gap: 10px; align-items: flex-start; background: var(--high-soft); color: var(--ink); padding: 12px 16px; border-radius: var(--r-in);
+  margin-top: 12px; font-size: 14.5px; animation: rise .3s var(--ease); }
+.error b { color: var(--high); white-space: nowrap; }
+.slot-foot .error { margin: 0; padding: 6px 12px; font-size: 13.5px; }
+
+/* inbox and recent */
+.inbox { display: flex; align-items: center; gap: 18px; padding: 18px 24px; margin-top: 16px; flex-wrap: wrap; }
+.inbox .glyph { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+.inbox .glyph svg { width: 20px; height: 20px; }
+.inbox p { margin: 0; flex: 1; min-width: 240px; font-size: 15px; color: var(--ink-2); }
+.inbox p b { color: var(--ink); font-weight: 650; }
+
+.recent { margin-top: 72px; }
+.recent-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+.recent-head h2 { font-size: 24px; letter-spacing: -.03em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; }
+.tile { display: block; text-decoration: none; overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.tile .ph { aspect-ratio: 4 / 3; background: var(--sunk); overflow: hidden; }
+.tile .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--ease); }
+.tile:hover .ph img { transform: scale(1.03); }
+.tile .tx { padding: 14px 16px 16px; }
+.tile .t { font-weight: 650; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .s { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+.chip { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 650; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.fix { background: var(--high-soft); color: var(--high); } .chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.look { background: var(--ask-soft); color: var(--ask); } .chip.run { background: var(--accent-soft); color: var(--accent); }
+.chip.bad { background: var(--sunk-2); color: var(--ink-2); }
+.empty { padding: 28px; color: var(--ink-2); grid-column: 1 / -1; }
+
+/* ---------- the recipe editor (side sheet) */
+.sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; background: var(--scrim); animation: fade .25s var(--ease); }
+.sheet { width: min(560px, 100%); height: 100%; background: var(--surface); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  box-shadow: -20px 0 60px -20px rgba(0,0,0,.35); animation: slide .4s var(--ease); }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding: 20px 24px; box-shadow: inset 0 -1px 0 var(--line); }
+.sheet-head h2 { flex: 1; }
+.x { width: 36px; height: 36px; border: 0; border-radius: 999px; background: var(--sunk); cursor: pointer; display: grid; place-items: center; color: var(--ink-2); }
+.x:hover { background: var(--sunk-2); color: var(--ink); }
+.sheet-body { overflow: auto; padding: 22px 24px 32px; }
+.sheet-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 24px; box-shadow: inset 0 1px 0 var(--line); }
+.fields { display: grid; grid-template-columns: 1fr 110px; gap: 12px; margin-bottom: 22px; }
+.field label { display: block; font-size: 13.5px; color: var(--ink-2); margin-bottom: 6px; font-weight: 550; }
+.field input, .field select, .ing input { width: 100%; height: 42px; background: var(--sunk); border: 0; border-radius: 10px; padding: 0 12px;
+  transition: background-color .15s, box-shadow .15s; }
+.field input:focus, .field select:focus, .ing input:focus { outline: none; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+.sub { font-size: 13.5px; font-weight: 650; color: var(--ink-2); margin: 0 0 8px; }
+.ings { display: grid; gap: 6px; }
+.ing { display: grid; grid-template-columns: 74px 74px minmax(0, 1fr) 36px; gap: 6px; align-items: center; animation: rise .25s var(--ease) both; }
+.ing input { height: 38px; }
+.ing .del { width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 18px; line-height: 1; }
+.ing .del:hover { color: var(--high); background: var(--high-soft); }
+.method { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--ink-2); }
+.method li { margin-bottom: 8px; padding-left: 4px; }
+
+/* ---------- a check */
+.back { display: inline-flex; gap: 8px; align-items: center; font-size: 14.5px; color: var(--ink-2); text-decoration: none; margin-bottom: 20px;
+  padding: 6px 12px 6px 10px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); transition: color .15s; }
+.back:hover { color: var(--ink); }
+.check-head { margin-bottom: 28px; }
+.check-head h1 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; max-width: 32ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meta span { font-size: 13.5px; color: var(--ink-2); background: var(--surface); padding: 4px 12px; border-radius: 999px; box-shadow: var(--shadow); }
+.check-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start; }
+.stage { position: relative; line-height: 0; overflow: hidden; border-radius: var(--r); background: var(--sunk); box-shadow: var(--shadow); }
+@media (min-width: 901px) { .check-grid > .stage { position: sticky; top: 84px; } }
+.stage img { width: 100%; height: auto; display: block; }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.box { fill: transparent; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; rx: 6;
+  transform-origin: center; animation: boxin .5s var(--ease) forwards; }
+.box.seen { stroke: rgba(255,255,255,.6); stroke-width: 1.5; }
+.box.focus { stroke: #fff; stroke-width: 3.5; animation: boxin .5s var(--ease) forwards, focus 1.1s var(--ease-in-out) infinite alternate; }
+@keyframes boxin { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes focus { from { stroke-opacity: 1; } to { stroke-opacity: .35; } }
+.scan { position: absolute; left: 0; right: 0; top: 0; height: 100%; pointer-events: none; background: rgba(255,255,255,.14);
+  transform-origin: top; animation: scan 2.4s var(--ease-in-out) infinite alternate; }
+@keyframes scan { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.status { padding: 24px; }
+.status-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.status-top h2 { font-size: 24px; letter-spacing: -.03em; }
+.clock { font-size: 17px; color: var(--ink-2); }
+.meter { height: 8px; border-radius: 999px; background: var(--sunk-2); margin: 16px 0 14px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .9s var(--ease); }
+.now { margin: 0 0 18px; color: var(--ink); min-height: 3.1em; font-size: 15.5px; }
+.now span { display: inline-block; animation: rise .35s var(--ease); }
+.stages { list-style: none; margin: 0; padding: 0; position: relative; }
+.stages li { position: relative; display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; color: var(--ink-3);
+  font-size: 15px; transition: color .3s; }
+.stages li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 33px; bottom: -9px; width: 2px; border-radius: 2px; background: var(--sunk-2); }
+.stages li.done:not(:last-child)::after { background: var(--accent); }
+.stages li.done { color: var(--ink); }
+.stages li.current { color: var(--ink); font-weight: 650; }
+.stages .dot { width: 24px; height: 24px; display: grid; place-items: center; position: relative; z-index: 1; background: var(--surface); }
+.stages .dot svg { width: 24px; height: 24px; }
+.stages .count { font-size: 13px; color: var(--ink-2); font-weight: 550; background: var(--sunk); padding: 2px 9px; border-radius: 999px; }
+.stages .count:empty { display: none; }
+.ring { transform-origin: center; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tick { stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw .45s var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.n8n { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 12px 14px; border-radius: var(--r-in);
+  background: var(--sunk); text-decoration: none; font-size: 14.5px; transition: background-color .15s; }
+.n8n:hover { background: var(--sunk-2); }
+.n8n b { font-weight: 650; }
+.feed { margin-top: 22px; }
+.feed h3 { font-size: 14px; color: var(--ink-2); font-weight: 650; margin-bottom: 10px; }
+.feed ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14.5px; }
+.feed li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; animation: rise .4s var(--ease) both; }
+.feed time { color: var(--ink-3); font-size: 13.5px; }
+.feed .who { color: var(--ink-2); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.aside-note { margin: 20px 0 0; font-size: 13.5px; color: var(--ink-3); }
+
+/* ---------- result: a photo map. Numbered pins on the photo, one line per finding beside it.
+   Details open in the same card, and only the finding you point at is lit on the photo. */
+main:has(> .res-head) { padding-top: 28px; }
+.res-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 22px; }
+.dish-line { margin: 0 0 6px; font-size: 15px; color: var(--ink-2); font-weight: 550; }
+.verdict { font-size: clamp(26px, 2.8vw, 34px); line-height: 1.1; letter-spacing: -.03em; font-weight: 700; margin: 0; color: var(--ink); }
+.verdict em { font-style: normal; color: var(--ask); }
+.res-sub { margin: 6px 0 0; font-size: 15.5px; color: var(--ink-2); }
+.res-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; max-width: 440px; font-size: 13px; color: var(--ink-3); }
+.summary { font-size: 15.5px; margin: 10px 0 0; max-width: 62ch; color: var(--ink-2); }
+.map-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); gap: 24px; align-items: start; }
+.map-left { position: sticky; top: 80px; display: grid; gap: 12px; }
+.map-photo { position: relative; margin: 0 auto; width: fit-content; max-width: 100%; line-height: 0; border-radius: var(--r); overflow: hidden;
+  background: var(--sunk-2); box-shadow: var(--shadow); }
+.map-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 150px); }
+.spot { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.spot .shade { fill: rgba(9, 13, 10, .58); opacity: 0; transition: opacity .35s var(--ease); }
+.map-photo.spotting .spot .shade { opacity: 1; }
+.spot .hole { transition: x .5s var(--ease), y .5s var(--ease), width .5s var(--ease), height .5s var(--ease); }
+.spot .halo { fill: none; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; opacity: 0;
+  transition: x .5s var(--ease), y .5s var(--ease), width .5s var(--ease), height .5s var(--ease), opacity .3s; }
+.map-photo.spotting:not(.nobox) .spot .halo { opacity: 1; }
+.spot .halo.dash { stroke-dasharray: 7 6; }
+.absent-say { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; padding: 9px 16px; border-radius: 999px; line-height: 1.3;
+  background: rgba(255, 255, 255, .95); color: #13170f; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-lift);
+  animation: pop .3s var(--ease); }
+.pin { position: absolute; width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 999px; display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 12px; line-height: 1; translate: -35% -35%; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  transition: opacity .25s, transform .25s var(--ease); animation: pop .4s var(--ease) both; }
+.pin:hover, .pin.on { transform: scale(1.18); z-index: 2; }
+.map-photo.spotting .pin:not(.on) { opacity: .3; }
+/* fixed colours: white numbers stay readable on them in light and dark mode */
+.t-ask { background: #2b63c6; } .t-high { background: #c5352c; } .t-medium { background: #a35f00; } .t-low { background: #6b7468; } .t-done { background: #2e7d32; }
+.mini { width: 22px; height: 22px; border-radius: 999px; display: inline-grid; place-items: center; flex: none; color: #fff; font-weight: 700; font-size: 11.5px; }
+.tag { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.tag.ask { background: var(--ask-soft); color: var(--ask); } .tag.high { background: var(--high-soft); color: var(--high); }
+.tag.medium { background: var(--medium-soft); color: var(--medium); } .tag.low { background: var(--low-soft); color: var(--low); }
+.tag.done { background: var(--ok-soft); color: var(--ok); }
+.map-absent { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.map-absent > span { margin-right: 4px; font-weight: 600; color: var(--ink-3); }
+.gone { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border: 0; border-radius: 999px; background: var(--surface);
+  box-shadow: var(--shadow); font-size: 13.5px; cursor: pointer; transition: transform .15s var(--ease), box-shadow .15s; }
+.gone:hover, .gone.hot { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+.map-card { overflow: hidden; }
+.sec { padding: 12px 8px 6px; }
+.sec + .sec { box-shadow: inset 0 1px 0 var(--line); }
+.sec h3 { display: flex; gap: 8px; margin: 0 10px 6px; font-size: 13px; font-weight: 650; letter-spacing: 0; color: var(--ink-3); }
+.sec h3 .n { font-weight: 500; }
+.f-row { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: 10px; background: none; text-align: left;
+  cursor: pointer; transition: background-color .15s; }
+.f-row:hover, .f-row.hot { background: var(--sunk); }
+.f-row .t { flex: 1; min-width: 0; margin-left: 2px; font-size: 14.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f-row .go { width: 8px; height: 8px; margin-right: 1px; flex: none; border-right: 1.5px solid var(--ink-3); border-top: 1.5px solid var(--ink-3); rotate: 45deg; }
+.f-row.is-done .t { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.card-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 14px 18px 18px; box-shadow: inset 0 1px 0 var(--line); }
+.detail { padding: 16px 20px 20px; display: grid; gap: 14px; }
+.detail:focus { outline: none; }
+.d-nav { display: flex; align-items: center; gap: 8px; margin: 0 -6px 0 -10px; }
+.d-back { border: 0; background: none; padding: 6px 10px; border-radius: 999px; font-size: 14px; color: var(--ink-2); cursor: pointer; transition: background-color .15s, color .15s; }
+.d-back:hover { color: var(--ink); background: var(--sunk); }
+.pager { margin-left: auto; display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--ink-3); }
+.pager span { margin-right: 6px; }
+.round { width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--sunk); display: grid; place-items: center; color: var(--ink-2);
+  font-size: 16px; cursor: pointer; transition: background-color .15s, color .15s; }
+.round:hover { background: var(--sunk-2); color: var(--ink); }
+.eyebrow { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.d-title { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; font-weight: 680; }
+.d-q { margin: -8px 0 0; color: var(--ink-2); }
+.crop { display: block; width: 100%; height: 150px; padding: 0; border: 0; object-fit: cover; overflow: hidden; border-radius: var(--r-in); background: var(--sunk-2); cursor: zoom-in; }
+.crop svg { display: block; width: 100%; height: 100%; }
+.crops { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.nocrop { min-height: 110px; display: grid; place-items: center; padding: 16px 20px; border: 1.5px dashed var(--line); border-radius: var(--r-in);
+  text-align: center; font-size: 14px; color: var(--ink-3); }
+.say { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.team-note { padding: 12px 14px; border-radius: var(--r-in); background: var(--sunk); font-size: 14.5px; color: var(--ink-2); }
+.team-note b { display: block; margin-bottom: 2px; font-size: 13px; color: var(--ink); }
+.answers { display: flex; gap: 10px; }
+.ans { flex: 1; min-height: 48px; border: 0; border-radius: 999px; font-weight: 650; font-size: 15px; cursor: pointer;
+  transition: background-color .15s, transform .15s var(--ease); }
+.ans:active { transform: scale(.97); }
+.ans[disabled] { opacity: .5; cursor: progress; }
+.ans.yes { background: var(--ink); color: var(--surface); } .ans.yes:hover { background: color-mix(in srgb, var(--ink) 84%, var(--surface)); }
+.ans.no { background: var(--sunk-2); } .ans.no:hover { background: color-mix(in srgb, var(--sunk-2) 78%, var(--ink-3)); }
+.said { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: var(--r-in); background: var(--ok-soft); color: var(--ok);
+  font-size: 14.5px; font-weight: 600; animation: fade .25s var(--ease); }
+.said.plain { background: var(--sunk); color: var(--ink-2); }
+.said .push { margin-left: auto; display: inline-flex; gap: 12px; align-items: center; }
+.d-links { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.quiet-link { border: 0; background: none; padding: 0; color: var(--ink-3); font-size: 13.5px; font-weight: 500; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px; text-decoration-color: var(--line); transition: color .15s; }
+.quiet-link:hover { color: var(--ink); }
+.quiet-link.danger:hover { color: var(--high); }
+.res-more { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 8px 0; }
+.plain-list { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+.plain-list li { margin-bottom: 6px; }
+.why { font-size: 14px; display: grid; gap: 6px; animation: rise .3s var(--ease); }
+.why .step { background: var(--surface); padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.why .step b { display: block; font-size: 13px; color: var(--ink); margin-bottom: 3px; }
+.why .ans { color: var(--ink-2); font-size: 13px; margin-top: 3px; }
+.recipe-cols { columns: 2 160px; column-gap: 24px; font-size: 14.5px; }
+.recipe-cols div { break-inside: avoid; padding: 4px 0; }
+.recipe-cols .q { color: var(--ink-3); }
+.swap { animation: rise .35s var(--ease); }
+.toast { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 80; padding: 10px 18px; border-radius: 999px; background: var(--ink);
+  color: var(--surface); font-size: 14px; box-shadow: var(--shadow-lift); animation: rise .3s var(--ease); }
+.done-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.problem { padding: 30px 32px; max-width: 760px; }
+.problem p { margin: 10px 0 0; }
+.verdict.look { color: var(--medium); } .verdict.ok { color: var(--ok); }
+
+.lightbox { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 70; padding: 24px; cursor: zoom-out;
+  animation: fade .2s var(--ease); }
+.lightbox img { max-width: min(92vw, 900px); max-height: 86vh; border-radius: var(--r); box-shadow: 0 24px 64px rgba(0,0,0,.35); animation: pop .3s var(--ease); }
+.lightbox svg { display: block; border-radius: var(--r); box-shadow: 0 24px 64px rgba(0,0,0,.35); animation: pop .3s var(--ease); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+
+.foot { border-top: 1px solid var(--line); }
+.foot-in { max-width: 1200px; margin: 0 auto; padding: 22px var(--pad) 32px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-size: 13.5px; color: var(--ink-3); }
+.foot a { color: var(--ink-2); text-decoration: none; }
+.foot a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.enter > * { animation: rise .55s var(--ease) both; }
+.enter > *:nth-child(2) { animation-delay: .07s; } .enter > *:nth-child(3) { animation-delay: .14s; }
+.enter > *:nth-child(4) { animation-delay: .21s; } .enter > *:nth-child(5) { animation-delay: .28s; }
+
+@media (max-width: 900px) {
+  .slots, .check-grid { grid-template-columns: minmax(0, 1fr); }
+  .map-grid { grid-template-columns: minmax(0, 1fr); }
+  .map-left { position: static; }
+  .res-meta { justify-content: flex-start; }
+  .slot { grid-template-rows: auto 340px auto; }
+  .slot + .slot { box-shadow: inset 0 1px 0 var(--line); }
+  main { padding-top: 32px; }
+}
+@media (max-width: 600px) {
+  .bar-in { gap: 10px; }
+  .nav a[href="/#recent"] { display: none; }
+  .engine span { display: none; }
+  .engine { padding: 9px; }
+  .slot { padding: 18px 16px 16px; }
+  .slot-head { flex-wrap: wrap; row-gap: 12px; }
+  .slot-head .right { margin-left: 0; width: 100%; }
+  .slot-head .right select.pick { flex: 1; min-width: 0; max-width: none; }
+  .composer-foot { padding: 16px; } .composer-foot .btn { width: 100%; }
+  .fields { grid-template-columns: 1fr 88px; }
+  .ing { grid-template-columns: 60px 60px minmax(0, 1fr) 32px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .scan { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="/"><i><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.3l3 3 6-6.3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></i>ShotCheck</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/" id="nav-new">New check</a>
+      <a href="/#recent">Recent checks</a>
+    </nav>
+    <div class="engine" id="engine" title=""><b></b><span id="engine-text">Connecting</span></div>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+<footer class="foot"><div class="foot-in"><span>ShotCheck</span><span class="foot-test">For testing: <a href="/review">Review flags</a> · <a href="/answer">Answer key</a></span></div></footer>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = $("#app");
+const state = { recipe: null, mode: "paste", readTab: "ings", photo: null, checks: [], info: null, poll: null, clock: null };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  let body = null;
+  try { body = await r.json(); } catch (_) { /* empty */ }
+  if (!r.ok) throw new Error((body && body.error) || "ShotCheck didn't answer. Is the engine running?");
+  return body;
+}
+
+function ago(iso) {
+  if (!iso) return "";
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  const d = new Date(iso);
+  const today = new Date().toDateString() === d.toDateString();
+  return today ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) : d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+function clock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+function duration(sec) {
+  if (sec == null) return "";
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m ? `${m} min ${s} s` : `${s} s`;
+}
+const MODEL = (m) => ({ "gemini-3.8-flash": "Gemini 3.8 Flash", "gemini-4-carbon": "Gemini 4 Carbon", "gemini-4-hydrogen": "Gemini 4 Hydrogen" }[m] || m);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const ICON = {
+  check: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  photo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8.5 5l1.4-2h4.2l1.4 2"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`,
+  inbox: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg>`,
+  close: `<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+};
+
+async function loadInfo() {
+  try {
+    state.info = await api("/api/checks");
+    state.checks = state.info.checks;
+  } catch (e) {
+    state.info = null;
+  }
+  const el = $("#engine"), txt = $("#engine-text");
+  if (!state.info) { el.className = "engine off"; txt.textContent = "Engine offline"; el.title = "Start ShotCheck with the start file."; }
+  else if (state.info.n8n_up) { el.className = "engine up"; txt.textContent = "AI manager ready"; el.title = "n8n is running: the AI manager leads each check."; }
+  else { el.className = "engine"; txt.textContent = "Rules only"; el.title = "n8n is off, so the rules path checks each photo. Start ShotCheck with the start file to bring the AI manager in."; }
+  return state.info;
+}
+
+function route() {
+  clearInterval(state.poll); clearInterval(state.clock);
+  const m = location.pathname.match(/^\/checks\/(L\d+)/);
+  if (m) return showCheck(m[1]);
+  showNew();
+}
+window.addEventListener("popstate", route);
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-go]");
+  if (!a || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  history.pushState(null, "", a.getAttribute("href"));
+  route();
+  window.scrollTo({ top: 0 });
+});
+
+/* ======================================================== the new-check page */
+
+const PLACEHOLDER = `Paste the recipe: the dish name, the ingredient list and the method.
+
+Copied from a web page, a document or typed by hand, in any language.`;
+
+async function showNew() {
+  document.title = "New check · ShotCheck";
+  $("#nav-new").setAttribute("aria-current", "page");
+  app.innerHTML = `
+    <section class="intro enter">
+      <h1>Does the photo match the recipe?</h1>
+      <p class="lede">Add a recipe and the dish photo. ShotCheck lists what doesn't match, marks it on the photo and writes the note for the photo team.</p>
+    </section>
+    <div class="enter">
+      <div class="card composer">
+        <div class="slots">
+          <section class="slot" id="recipe-slot" aria-labelledby="recipe-h"></section>
+          <section class="slot" id="photo-slot" aria-labelledby="photo-h"></section>
+        </div>
+        <div class="composer-foot">
+          <div class="what"><b id="go-what">Add the recipe and the photo to start.</b><span id="go-how"></span></div>
+          <button class="btn primary big" id="go" disabled>Check photo <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div id="go-error"></div>
+    </div>
+    <div class="card inbox enter">
+      <span class="glyph">${ICON.inbox}</span>
+      <p><b>Checking many photos?</b> Put each photo in the inbox folder with a text file of its recipe under the same name. Each pair becomes a check here.</p>
+      <button class="btn ghost sm" id="open-inbox">Open the inbox folder</button>
+    </div>
+    <section class="recent" id="recent" aria-labelledby="recent-h">
+      <div class="recent-head"><h2 id="recent-h">Recent checks</h2><span class="faint small" id="recent-count"></span></div>
+      <div class="grid" id="recent-list"></div>
+    </section>`;
+  renderRecipe(); renderPhoto(); updateGo();
+  $("#go").addEventListener("click", startCheck);
+  $("#open-inbox").addEventListener("click", async () => {
+    try { const r = await api("/api/inbox/open", { method: "POST" }); $("#open-inbox").textContent = "Opened in Finder"; $("#open-inbox").title = r.inbox; }
+    catch (e) { showError("#go-error", e.message); }
+  });
+  await loadInfo();
+  renderRecent(); updateGo(); renderRecipe();
+  const from = new URLSearchParams(location.search).get("recipe");
+  if (from && !state.recipe) useRecipeFrom(from);
+  if (location.hash === "#recent") $("#recent").scrollIntoView();
+}
+
+function showError(where, msg, lead = "Not started.") {
+  const el = $(where);
+  if (el) el.innerHTML = msg ? `<div class="error" role="alert"><b>${esc(lead)}</b><span>${esc(msg)}</span></div>` : "";
+}
+
+function recentRecipes() {
+  return (state.checks || []).filter((c, i, a) => a.findIndex((x) => x.title === c.title) === i).slice(0, 12);
+}
+
+function renderRecipe() {
+  const p = $("#recipe-slot");
+  if (!p) return;
+  const r = state.recipe;
+  const read = r && r.ingredients && !r.reading;
+  const recent = recentRecipes();
+  const pick = !read && recent.length ? `<select class="pick" id="recipe-pick" aria-label="Use the recipe of a recent check">
+      <option value="">Use a recent recipe</option>${recent.map((c) => `<option value="${c.case_id}">${esc(c.title)}</option>`).join("")}</select>` : "";
+  const chip = read ? `<span class="state-chip ok">${ICON.check}Read</span>` : "";
+  let body, foot;
+  if (read) {
+    const n = r.ingredients.filter((g) => g.name.trim()).length;
+    body = `<div class="read">
+        <div class="read-top"><div class="dish">${esc(r.title || "Untitled dish")}</div>
+          <div class="facts">Serves ${r.servings}</div>
+          <div class="read-tabs" role="tablist" aria-label="Recipe parts">
+            <button role="tab" data-tab="ings" aria-selected="${state.readTab !== "steps"}">Ingredients (${n})</button>
+            <button role="tab" data-tab="steps" aria-selected="${state.readTab === "steps"}">Method (${r.steps.length})</button></div></div>
+        <div class="read-list" tabindex="0">${state.readTab === "steps"
+          ? `<ol>${r.steps.map((st, i) => `<li style="animation-delay:${Math.min(i, 10) * 25}ms"><span>${esc(st)}</span></li>`).join("")}</ol>`
+          : `<ul>${r.ingredients.filter((g) => g.name.trim()).map((g, i) => { const q = [g.amount, g.unit].filter(Boolean).join(" ");
+              return `<li style="animation-delay:${Math.min(i, 12) * 25}ms"><span class="q" title="${esc(q)}">${esc(q) || "&nbsp;"}</span><span class="nm" title="${esc(g.name)}">${esc(g.name)}</span></li>`; }).join("")}</ul>
+          ${r.pantry && r.pantry.length ? `<p class="pantry">From the pantry: ${esc(r.pantry.join(", "))}</p>` : ""}`}</div>
+      </div>`;
+    foot = `<span class="grow">Check the list. The photo is compared with it.</span>
+      <button class="btn ghost sm" id="start-over">Change</button><button class="btn sm" id="edit">Edit recipe</button>`;
+  } else if (r && r.reading) {
+    body = `<div class="reading" role="status"><p>Reading ${r.fileName ? esc(r.fileName) : "the recipe"}…</p>
+      ${[88, 64, 80, 52, 74, 60, 84, 46, 70].map((w) => `<div class="sk" style="width:${w}%"></div>`).join("")}</div>`;
+    foot = `<span class="grow">This takes a few seconds.</span>`;
+  } else if (state.mode === "file") {
+    body = `<label class="drop" id="rdrop" tabindex="0">
+        <input type="file" id="rfile" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain" hidden>
+        <div class="say"><div class="glyph">${ICON.file}</div><strong>Drop the recipe file here</strong><span>or click to choose one</span>
+          <div class="types"><span>PDF</span><span>Word</span><span>Text</span></div></div></label>`;
+    foot = `<span class="grow" id="read-error">ShotCheck reads it and lists the ingredients for you to check.</span>`;
+  } else {
+    const text = (r && r.text) || "";
+    body = `<textarea class="paste" id="recipe-text" aria-label="Recipe text" placeholder="${esc(PLACEHOLDER)}">${esc(text)}</textarea>`;
+    foot = `<span class="grow" id="read-error">ShotCheck lists the ingredients for you to check.</span><button class="btn sm" id="read">Read recipe</button>`;
+  }
+  const seg = !read && !(r && r.reading) ? `<div class="seg" role="group" aria-label="How to add the recipe">
+      <button data-mode="paste" aria-pressed="${state.mode === "paste"}">Paste</button><button data-mode="file" aria-pressed="${state.mode === "file"}">Upload</button></div>` : "";
+  p.innerHTML = `
+    <div class="slot-head"><h2 id="recipe-h">Recipe</h2>${chip}<div class="right">${seg}${pick}</div></div>
+    <div class="slot-body">${body}</div>
+    <div class="slot-foot">${foot}</div>`;
+  p.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; renderRecipe(); }));
+  const sel = $("#recipe-pick");
+  if (sel) sel.addEventListener("change", () => sel.value && useRecipeFrom(sel.value));
+  if (read) {
+    p.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.readTab = b.dataset.tab; renderRecipe(); }));
+    $("#edit").addEventListener("click", openEditor);
+    $("#start-over").addEventListener("click", () => { state.recipe = { text: r.text || "" }; state.mode = r.fileName ? "file" : "paste"; renderRecipe(); updateGo(); });
+  } else if (!(r && r.reading) && state.mode === "file") {
+    const drop = $("#rdrop"), file = $("#rfile");
+    file.addEventListener("change", () => file.files[0] && readFile(file.files[0]));
+    wireDrop(drop, file, readFile);
+  } else if (!(r && r.reading)) {
+    const ta = $("#recipe-text");
+    ta.addEventListener("input", () => { state.recipe = { text: ta.value }; updateGo(); });
+    $("#read").addEventListener("click", readRecipe);
+  }
+}
+
+function wireDrop(drop, file, take) {
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) take(f); });
+}
+
+function readError(msg) {
+  const el = $("#read-error");
+  if (el) el.innerHTML = `<span class="error" role="alert" style="display:inline-flex"><b>Not read.</b><span>${esc(msg)}</span></span>`;
+}
+
+async function readRecipe() {
+  const text = ($("#recipe-text") || {}).value || "";
+  if (text.trim().length < 40) { readError("Paste the whole recipe first: the ingredients and the method."); return; }
+  await readWith({ text }, { text });
+}
+
+function readFile(f) {
+  if (f.size > 10 * 1024 * 1024) { readError("That file is over 10 MB. Export just the recipe page."); return; }
+  if (!/\.(pdf|docx|txt|md)$/i.test(f.name)) { readError("Use a PDF, a Word file (.docx) or a text file."); return; }
+  const fr = new FileReader();
+  fr.onload = () => readWith({ file: fr.result, name: f.name }, { fileName: f.name });
+  fr.onerror = () => readError("This file couldn't be opened.");
+  fr.readAsDataURL(f);
+}
+
+async function readWith(body, keep) {
+  state.recipe = { ...keep, reading: true }; renderRecipe(); updateGo();
+  try {
+    const r = await api("/api/recipes/read", { method: "POST", body: JSON.stringify(body) });
+    state.recipe = { ...r.recipe, text: keep.text || r.text || "", fileName: keep.fileName };
+  } catch (e) {
+    state.recipe = { text: keep.text || "" }; renderRecipe(); readError(e.message); updateGo(); return;
+  }
+  renderRecipe(); updateGo();
+}
+
+async function useRecipeFrom(cid) {
+  try {
+    const r = await api(`/api/checks/${cid}/result`);
+    const rc = r.recipe;
+    state.recipe = { title: rc.title, servings: rc.servings, ingredients: rc.ingredients.map((g) => ({ amount: String(g.amount ?? ""), unit: g.unit || "", name: g.name })),
+      pantry: rc.pantry || [], steps: rc.steps, text: "" };
+    renderRecipe(); updateGo();
+  } catch (e) { readError(e.message); }
+}
+
+/* the editor: a side sheet, so the page itself stays balanced */
+function openEditor() {
+  const r = state.recipe;
+  const draft = JSON.parse(JSON.stringify({ title: r.title, servings: r.servings, ingredients: r.ingredients }));
+  const wrap = document.createElement("div");
+  wrap.className = "sheet-wrap";
+  wrap.innerHTML = `<aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+      <div class="sheet-head"><h2 id="sheet-h">Edit recipe</h2><button class="x" data-close aria-label="Close">${ICON.close}</button></div>
+      <div class="sheet-body">
+        <div class="fields">
+          <div class="field"><label for="r-title">Dish</label><input id="r-title" value="${esc(draft.title)}"></div>
+          <div class="field"><label for="r-serv">Servings</label><select id="r-serv">${[1,2,3,4,5,6,8,10,12].map((n) => `<option${n === draft.servings ? " selected" : ""}>${n}</option>`).join("")}</select></div>
+        </div>
+        <p class="sub">Ingredients</p>
+        <div class="ings" id="ings"></div>
+        <button class="btn ghost sm" id="add-ing" style="margin-top:10px">Add an ingredient</button>
+        ${r.steps && r.steps.length ? `<p class="sub" style="margin-top:28px">Method</p><ol class="method">${r.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+      </div>
+      <div class="sheet-foot"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="save">Save recipe</button></div>
+    </aside>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = "hidden";
+  const drawIngs = () => {
+    $("#ings", wrap).innerHTML = draft.ingredients.map((g, i) => `<div class="ing" data-i="${i}">
+        <input aria-label="Amount" placeholder="Amount" data-k="amount" value="${esc(g.amount)}">
+        <input aria-label="Unit" placeholder="Unit" data-k="unit" value="${esc(g.unit)}">
+        <input aria-label="Ingredient" placeholder="Ingredient" data-k="name" value="${esc(g.name)}">
+        <button class="del" aria-label="Remove ${esc(g.name)}" data-del="${i}">×</button></div>`).join("");
+    wrap.querySelectorAll(".ing input").forEach((inp) => inp.addEventListener("input", (e) => { draft.ingredients[+e.target.closest(".ing").dataset.i][e.target.dataset.k] = e.target.value; }));
+    wrap.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { draft.ingredients.splice(+b.dataset.del, 1); drawIngs(); }));
+  };
+  drawIngs();
+  const close = () => { wrap.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); $("#edit") && $("#edit").focus(); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap || e.target.closest("[data-close]")) close(); });
+  $("#add-ing", wrap).addEventListener("click", () => { draft.ingredients.push({ amount: "", unit: "", name: "" }); drawIngs();
+    const all = wrap.querySelectorAll('.ing input[data-k="name"]'); all[all.length - 1].focus(); });
+  $("#save", wrap).addEventListener("click", () => {
+    draft.title = $("#r-title", wrap).value.trim() || "Untitled dish";
+    draft.servings = +$("#r-serv", wrap).value;
+    if (draft.ingredients.filter((g) => g.name.trim()).length < 2) { $("#add-ing", wrap).insertAdjacentHTML("afterend", `<div class="error" role="alert"><b>Not saved.</b><span>A recipe needs at least two ingredients.</span></div>`); return; }
+    Object.assign(state.recipe, draft);
+    close(); renderRecipe(); updateGo();
+  });
+  setTimeout(() => $("#r-title", wrap).focus(), 50);
+}
+
+function renderPhoto() {
+  const p = $("#photo-slot");
+  if (!p) return;
+  const ph = state.photo;
+  p.innerHTML = `
+    <div class="slot-head"><h2 id="photo-h">Photo</h2>${ph ? `<span class="state-chip ok">${ICON.check}Added</span>` : ""}</div>
+    <div class="slot-body">
+      ${ph ? `<div class="photo-fill"><img src="${ph.url}" alt="The dish photo you added"></div>`
+           : `<label class="drop" id="drop" for="file" tabindex="0"><div class="say"><div class="glyph">${ICON.photo}</div><strong>Drop the dish photo here</strong><span>or click to choose one. You can also paste it.</span>
+               <div class="types"><span>JPG</span><span>PNG</span><span>WebP</span></div></div></label>`}
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <div class="slot-foot" id="photo-foot">${ph
+      ? `<span class="grow">${esc(ph.name)} <span class="faint num">· ${ph.w} × ${ph.h}</span></span><button class="btn ghost sm" id="photo-clear">Remove</button><button class="btn sm" id="photo-replace">Replace</button>`
+      : `<span class="grow">At least 480 pixels on the short side.</span>`}</div>`;
+  const file = $("#file");
+  file.addEventListener("change", () => file.files[0] && takePhoto(file.files[0]));
+  const drop = $("#drop");
+  if (drop) wireDrop(drop, file, takePhoto);
+  const clr = $("#photo-clear"); if (clr) clr.addEventListener("click", () => { state.photo = null; renderPhoto(); updateGo(); });
+  const rep = $("#photo-replace"); if (rep) rep.addEventListener("click", () => file.click());
+}
+
+document.addEventListener("paste", (e) => {
+  if (!$("#photo-slot")) return;
+  const f = [...(e.clipboardData || {}).files || []].find((x) => x.type.startsWith("image/"));
+  if (f) { e.preventDefault(); takePhoto(f); }
+});
+
+function photoError(msg) {
+  const el = $("#photo-foot");
+  if (el) el.innerHTML = `<span class="error" role="alert"><b>Not added.</b><span>${esc(msg)}</span></span>`;
+}
+
+function takePhoto(f) {
+  if (!f.type.startsWith("image/") && !/\.(heic|heif)$/i.test(f.name)) { photoError("That file isn't a photo. Use a JPG, PNG or WebP."); return; }
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (Math.min(w, h) < 480) { photoError(`This photo is ${w} × ${h} pixels. ShotCheck needs at least 480 on the short side.`); return; }
+    const scale = Math.min(1, 3200 / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    state.photo = { name: f.name, w, h, url, data: c.toDataURL("image/jpeg", 0.92) };
+    renderPhoto(); updateGo();
+  };
+  img.onerror = () => photoError(/\.(heic|heif)$/i.test(f.name)
+    ? "This browser can't open HEIC photos. Export it as JPG first (in Preview: File › Export)."
+    : "This photo couldn't be opened. Try exporting it as JPG.");
+  img.src = url;
+}
+
+function recipeReady() {
+  const r = state.recipe;
+  return r && !r.reading && r.ingredients && r.ingredients.filter((g) => g.name.trim()).length >= 2 && r.steps && r.steps.length;
+}
+
+function updateGo() {
+  const go = $("#go");
+  if (!go) return;
+  const hasText = state.recipe && state.recipe.text && state.recipe.text.trim().length >= 40 && !state.recipe.ingredients;
+  const ready = recipeReady(), photo = !!state.photo;
+  let what;
+  if (state.recipe && state.recipe.reading) what = "Reading the recipe…";
+  else if (!ready && !photo) what = hasText ? "Read the recipe, then add the photo." : "Add the recipe and the photo to start.";
+  else if (!ready) what = hasText ? "Read the recipe to start." : "Add the recipe to start.";
+  else if (!photo) what = "Add the photo to start.";
+  else what = `Ready to check ${state.recipe.title}.`;
+  $("#go-what").textContent = what;
+  const i = state.info;
+  let how = "";
+  if (i) {
+    const who = i.n8n_up ? `${MODEL(i.model)}, led by the AI manager in n8n` : `${MODEL(i.model)}, rules only (n8n is off)`;
+    how = `${who}.`;
+  } else how = "The engine isn't running. Double-click Start ShotCheck in the project folder.";
+  $("#go-how").textContent = how;
+  go.disabled = !(ready && photo && i);
+}
+
+async function startCheck() {
+  const go = $("#go");
+  go.disabled = true; go.textContent = "Starting…"; showError("#go-error", "");
+  const r = state.recipe;
+  const recipe = { title: r.title, servings: r.servings, pantry: r.pantry || [], steps: r.steps, allergens: r.allergens || [],
+    ingredients: r.ingredients.filter((g) => g.name.trim()) };
+  try {
+    const res = await api("/api/checks", { method: "POST", body: JSON.stringify({ recipe, photo: state.photo.data }) });
+    state.photo = null;
+    history.pushState(null, "", res.page); route(); window.scrollTo({ top: 0 });
+  } catch (e) {
+    go.innerHTML = `Check photo <span class="arrow" aria-hidden="true">→</span>`; updateGo(); showError("#go-error", e.message);
+  }
+}
+
+function statusChip(c) {
+  if (c.state === "queued") return `<span class="chip run">Waiting</span>`;
+  if (c.state === "running") return `<span class="chip run">Checking now</span>`;
+  if (c.state === "failed" || c.state === "couldnt_check") return `<span class="chip bad">Couldn't check</span>`;
+  if (c.flags) return `<span class="chip fix">${plural(c.flags, "thing", "things")} to fix</span>`;
+  if (c.unsure) return `<span class="chip look">${c.unsure} to check by eye</span>`;
+  return `<span class="chip ok">Matches</span>`;
+}
+
+function renderRecent() {
+  const el = $("#recent-list");
+  if (!el) return;
+  const cs = state.checks || [];
+  $("#recent-count").textContent = cs.length ? plural(cs.length, "check", "checks") : "";
+  if (!state.info) { el.innerHTML = `<div class="card empty">ShotCheck's engine isn't running. Double-click <b>Start ShotCheck</b> in the project folder, then reload this page.</div>`; return; }
+  if (!cs.length) { el.innerHTML = `<div class="card empty">Your checks will appear here, newest first.</div>`; return; }
+  el.innerHTML = cs.map((c, i) => `<a class="card tile" href="/checks/${c.case_id}" data-go style="animation:rise .5s var(--ease) ${Math.min(i, 8) * 0.05}s both">
+      <div class="ph"><img src="/photo/${c.photo}" alt="" loading="lazy"></div>
+      <div class="tx"><div class="t">${esc(c.title)}</div><div class="s">${statusChip(c)}<span>${esc(ago(c.created_at))}</span></div></div></a>`).join("");
+}
+
+/* ======================================================== a check: progress, then the result */
+
+async function showCheck(cid) {
+  document.title = `Check ${cid} · ShotCheck`;
+  $("#nav-new").removeAttribute("aria-current");
+  loadInfo();
+  let p;
+  try { p = await api(`/api/checks/${cid}/progress`); }
+  catch (e) {
+    app.innerHTML = `<a class="back" href="/" data-go>← New check</a><div class="card problem"><h2>There's no check ${esc(cid)}.</h2><p class="quiet">It may have been made on another computer.</p></div>`;
+    return;
+  }
+  document.title = `${p.title} · ShotCheck`;
+  if (p.state === "done" || p.state === "failed" || p.state === "couldnt_check") return showResult(cid, p);
+  app.innerHTML = `
+    <a class="back" href="/" data-go>← New check</a>
+    <div class="check-head enter"><h1>${esc(p.title)}</h1><div class="meta" id="meta"></div></div>
+    <div class="check-grid enter">
+      <div class="stage" id="stage"><img id="photo" src="/photo/${p.photo}" alt="The dish photo being checked"><svg id="boxes" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg><div class="scan" id="scan"></div></div>
+      <aside class="card status" aria-label="Progress">
+        <div class="status-top"><h2 id="step-of">Starting</h2><span class="clock num" id="clock">0:00</span></div>
+        <div class="meter" role="progressbar" aria-label="How much is done" aria-valuemin="0" aria-valuemax="100" id="meter"><i id="track"></i></div>
+        <p class="now" id="now"><span>Getting ready.</span></p>
+        <ol class="stages" id="stages"></ol>
+        <div id="n8n-link"></div>
+        <div class="feed" id="feed" hidden><h3>So far</h3><ol id="feed-list"></ol></div>
+        <p class="aside-note">You can close this page. The check keeps going and the result appears in Recent checks.</p>
+      </aside>
+    </div>`;
+  const shown = new Set();
+  let started = p.started_at ? new Date(p.started_at).getTime() : null;
+  state.clock = setInterval(() => { if (started && $("#clock")) $("#clock").textContent = clock((Date.now() - started) / 1000); }, 1000);
+  const tick = async () => {
+    try { p = await api(`/api/checks/${cid}/progress`); } catch (e) { return; }
+    if (p.started_at) started = new Date(p.started_at).getTime();
+    drawProgress(p, shown);
+    if (p.state === "done" || p.state === "failed" || p.state === "couldnt_check") {
+      clearInterval(state.poll); clearInterval(state.clock);
+      $("#track").style.width = "100%";
+      setTimeout(() => showResult(cid, p), 700);
+    }
+  };
+  drawProgress(p, shown);
+  state.poll = setInterval(tick, 1500);
+}
+
+const DOT = {
+  done: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--accent)"/><path class="tick" d="M7.5 12.3l3 3 6-6.3" stroke="var(--accent-ink)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  current: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="var(--sunk-2)" stroke-width="2.5" fill="none"/><path class="ring" d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+  waiting: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="var(--sunk-2)" stroke-width="2" fill="none"/></svg>`,
+};
+
+function drawProgress(p, shown) {
+  const n = p.stages.length, doneN = p.stages.filter((s) => s.state === "done").length;
+  const cur = p.stages.find((s) => s.state === "current");
+  let frac = doneN / n;
+  if (cur && cur.count && cur.count.of) frac += (cur.count.done / cur.count.of) / n * 0.9;
+  else if (cur) frac += 0.25 / n;
+  const pct = Math.max(3, Math.round(frac * 100));
+  $("#track").style.width = `${pct}%`; $("#meter").setAttribute("aria-valuenow", pct);
+  if (p.state === "queued") {
+    $("#step-of").textContent = "Waiting to start";
+    setNow(p.ahead ? `${plural(p.ahead, "check", "checks")} ahead of this one.` : "Starting in a moment.");
+  } else {
+    $("#step-of").textContent = cur ? `Step ${p.stages.indexOf(cur) + 1} of ${n}` : "Finishing";
+    const last = p.feed[p.feed.length - 1];
+    setNow(last ? last.text + "." : (cur ? cur.label + "." : "Finishing."));
+  }
+  const pathName = p.path === "fixed" ? "Rules path" : "AI manager in n8n";
+  $("#meta").innerHTML = [pathName, MODEL((state.info || {}).model || ""), p.fallback_why].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+  $("#stages").innerHTML = p.stages.map((s) => `<li class="${s.state}"><span class="dot">${DOT[s.state]}</span><span>${esc(s.label)}</span>
+    <span class="count num">${s.count ? `${s.count.done} of ${s.count.of}` : ""}</span></li>`).join("");
+  $("#n8n-link").innerHTML = p.n8n ? `<a class="n8n" href="${esc(p.n8n)}" target="_blank" rel="noopener"><span><b>Watch this run in n8n</b><br><span class="faint small">See each step the AI manager takes</span></span><span aria-hidden="true">↗</span></a>` : "";
+  if (p.feed.length) {
+    $("#feed").hidden = false;
+    const fresh = p.feed.filter((f) => !shown.has(f.n));
+    fresh.forEach((f) => shown.add(f.n));
+    if (fresh.length) {
+      $("#feed-list").innerHTML = p.feed.slice().reverse().map((f) => `<li><time class="num">${new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })}</time>
+        <span>${f.who ? `<span class="who">${esc(f.who)}:</span> ` : ""}${esc(f.text)}</span></li>`).join("");
+    }
+  }
+  const svg = $("#boxes");
+  if (svg && p.items.length) {
+    $("#scan").hidden = p.stages.some((s) => s.key === "photo" && s.state === "done");
+    const have = new Set([...svg.querySelectorAll("rect")].map((r) => +r.dataset.n));
+    p.items.forEach((it, i) => {
+      if (!it.box || have.has(it.n)) return;
+      const [y0, x0, y1, x1] = it.box;
+      const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      Object.entries({ x: x0, y: y0, width: x1 - x0, height: y1 - y0, class: "box seen" }).forEach(([k, v]) => r.setAttribute(k, v));
+      r.dataset.n = it.n; r.style.animationDelay = `${i * 70}ms`;
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = it.name; r.appendChild(t);
+      svg.appendChild(r);
+    });
+    svg.querySelectorAll("rect").forEach((r) => r.classList.toggle("focus", +r.dataset.n === p.focus_item));
+  }
+}
+
+function setNow(text) {
+  const el = $("#now");
+  if (el.dataset.t === text) return;
+  el.dataset.t = text;
+  el.innerHTML = `<span>${esc(text)}</span>`;
+}
+
+const KIND = { extra: "In the photo, not in the recipe", missing: "In the recipe, not in the photo", looks_different: "Looks different from the recipe",
+  couldnt_check: "Couldn't be checked" };
+const SEV = { high: "High", medium: "Medium", low: "Low" };
+function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+const RANK = { unsure: 0, high: 1, medium: 2, low: 3 };
+// the engine's sentences number the items its own way ("Item 4 is ..."), which clashes with the numbers on this page
+const clean = (s) => String(s || "").replace(/^Item \d+ is /, "This is ").replace(/^Item \d+ shows /, "The photo shows ").replace(/^Close-up of item \d+/, "A close-up");
+
+async function showResult(cid, p) {
+  clearInterval(state.poll); clearInterval(state.clock);
+  let r;
+  try { r = await api(`/api/checks/${cid}/result`); } catch (e) { app.innerHTML = `<div class="card problem"><h2>The result couldn't be loaded.</h2><p>${esc(e.message)}</p></div>`; return; }
+  document.title = `${r.title} · ShotCheck`;
+  const when = r.created_at ? new Date(r.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  if (r.state !== "done") {
+    const metaBits = [r.title, when, r.chosen === "head_qa" ? "AI manager in n8n" : "Rules path", MODEL(r.model), r.seconds != null ? duration(r.seconds) : "", r.fallback_why]
+      .filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+    const money = r.why === "money_stop";
+    app.innerHTML = `<a class="back" href="/" data-go>← New check</a>
+      <div class="check-head enter"><h1>${esc(r.title)}</h1><div class="meta">${metaBits}</div></div>
+      <div class="card problem enter"><p class="verdict look">Not checked</p>
+        <p class="summary">${money ? "ShotCheck reached the money limit set for it, so this check didn't run. Raise SHOTCHECK_BUDGET_USD in the .env file to go on."
+          : "Something stopped this check before it finished, so a person needs to look at this photo. It never counts as a pass."}</p>
+        ${!money && r.why ? `<p class="quiet small">What happened: ${esc(r.why)}</p>` : ""}
+        <div class="done-actions"><a class="btn primary" href="/?recipe=${cid}" data-go>Try again with this recipe</a></div></div>`;
+    return;
+  }
+  const list = r.flags.filter((f) => f.status === "flag" || f.status === "unsure")
+    .map((f) => ({ ...f, tone: f.status === "unsure" ? "unsure" : (SEV[f.severity] ? f.severity : "low") }))
+    .sort((a, b) => RANK[a.tone] - RANK[b.tone])
+    .map((f, i) => ({ ...f, no: i + 1 }));
+  const notes = r.flags.filter((f) => f.status === "note");
+  const meta = [when, `${plural(r.watched, "item", "items")} looked at`, r.chosen === "head_qa" ? "AI manager in n8n" : "Rules path", MODEL(r.model),
+    r.seconds != null ? duration(r.seconds) : "", r.fallback_why].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+  state.res = { list, notes, recipe: r.recipe, cid, chosen: r.chosen, title: r.title, sel: null, view: "list", report: new Set(), why: {}, err: "", last: "" };
+  const absent = list.filter((f) => !area(f));
+  app.innerHTML = `
+    <div class="res-head enter">
+      <div><p class="dish-line">${esc(r.title)}</p><h1 class="verdict" id="verdict"></h1><p class="res-sub" id="res-sub"></p></div>
+      <div class="res-meta">${meta}</div>
+    </div>
+    <div class="map-grid enter" id="map">
+      <div class="map-left">
+        <figure class="map-photo" id="map-photo"><img src="/photo/${r.photo}" alt="The checked dish photo, with each finding numbered">
+          <svg class="spot" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            <defs><mask id="spot-hole"><rect width="1000" height="1000" fill="#fff"/><rect class="hole" fill="#000"/></mask></defs>
+            <rect class="shade" width="1000" height="1000" mask="url(#spot-hole)"/><rect class="halo"/></svg>
+          ${list.flatMap((f) => spotsOf(f).map((b) => [f, b])).map(([f, b], i) => `<button class="pin" data-sel="${f.flag_id}" style="left:${b[1] / 10}%;top:${b[0] / 10}%;animation-delay:${(0.25 + i * 0.05).toFixed(2)}s"
+            aria-label="Finding ${f.no}: ${esc(flagTitle(f).title)}">${f.no}</button>`).join("")}
+          <figcaption class="absent-say" id="absent-say" hidden></figcaption></figure>
+        ${absent.length ? `<div class="map-absent"><span>Not found in the photo</span>${absent.map((f) => `<button class="gone" data-sel="${f.flag_id}"><span class="mini" data-mini="${f.flag_id}">${f.no}</span>${esc(shortName(f))}</button>`).join("")}</div>` : ""}
+      </div>
+      <div>
+        <section class="card map-card" id="panel" aria-label="Findings" aria-live="polite"></section>
+        <div class="res-more">
+          ${notes.length ? `<button class="quiet-link" data-view="notes">Also looked at (${notes.length})</button>` : ""}
+          <button class="quiet-link" data-view="recipe">The recipe</button>
+          <a class="quiet-link" href="/api/checks/${cid}/case-file" download>Case file</a>
+          ${r.n8n ? `<a class="quiet-link" href="${esc(r.n8n)}" target="_blank" rel="noopener">This run in n8n ↗</a>` : ""}
+          <a class="quiet-link" href="/?recipe=${cid}" data-go>Check another photo with this recipe</a>
+        </div>
+      </div>
+    </div>`;
+  drawPanel();
+  wireResult();
+}
+
+/* The machine's sure findings are its output (fixes). A person answers only what it couldn't settle,
+   and can report a mistake on any fix. On the live page: approve = the problem is real, reject = it isn't. */
+const isFix = (f) => (f.tone !== "unsure" && f.decision !== "reject") || (f.tone === "unsure" && f.decision === "approve");
+const isEye = (f) => f.tone === "unsure" && !f.decision;
+const isCleared = (f) => f.decision === "reject";
+const fixTone = (f) => f.tone === "unsure" ? (SEV[f.severity] ? f.severity : "medium") : f.tone;
+const tone = (f) => isEye(f) ? "ask" : isCleared(f) ? "done" : fixTone(f);
+const fixesOf = (list) => list.filter(isFix).sort((a, b) => RANK[fixTone(a)] - RANK[fixTone(b)]);
+// the order of the card, top to bottom: questions, fixes by severity, cleared
+const ordered = () => { const { list } = state.res; return [...list.filter(isEye), ...fixesOf(list), ...list.filter(isCleared)]; };
+const byId = (id) => state.res.list.find((f) => f.flag_id === id);
+// the answers a person gives on an item ShotCheck couldn't settle: [the problem is real, it isn't]
+const ASK = {
+  missing: ["It's missing", "It's on the plate"],
+  extra: ["Remove it", "It belongs"],
+  looks_different: ["Needs fixing", "Looks right"],
+  couldnt_check: ["Needs fixing", "Looks right"],
+};
+const QUESTION = { missing: "Is it on the plate?", extra: "Does it belong in this dish?", looks_different: "Does it look the way the recipe says?", couldnt_check: "Does it match the recipe?" };
+
+function flagTitle(f) {
+  // an item the Photo Looker described but couldn't name has its description as the name
+  const unnamed = /,/.test(f.ingredient || "") && f.kind === "extra";
+  const name = unnamed ? "the item ShotCheck couldn't name" : f.ingredient;
+  const action = { extra: `Remove ${unnamed ? name : "the " + name}`, missing: `Add the ${name}`, looks_different: `Make the ${name} match the recipe`,
+    couldnt_check: `Check the ${name} by eye` }[f.kind] || cap(name);
+  return { title: unnamed ? "An item ShotCheck couldn't name" : cap(f.ingredient), action: cap(action), looks: unnamed ? f.ingredient : "" };
+}
+// short names for the one-line rows and chips; the open finding shows the full name
+const bare = (s) => String(s).replace(/\s*\(.*\)$/, "");
+const shortName = (f) => flagTitle(f).looks ? "An unnamed item" : bare(flagTitle(f).title);
+
+// every spot a finding stands for: one food seen in two places is one finding with a pin at each
+const spotsOf = (f) => f && f.spots && f.spots.length ? f.spots.map((s) => s.box) : f && f.box ? [f.box] : [];
+
+// where to light up: the item's box, or for a missing item the area its close-up was cut from (crop_y0_x0_y1_x1, per mille)
+function area(f) {
+  if (!f) return null;
+  if (f.box) return f.box;
+  const m = /crop_(\d+)_(\d+)_(\d+)_(\d+)/.exec(f.crop || "");
+  return m ? m.slice(1).map(Number) : null;
+}
+
+function spot(f) {
+  const ph = $("#map-photo");
+  if (!ph) return;
+  const a = area(f);
+  ph.classList.toggle("spotting", !!f);
+  ph.classList.toggle("nobox", !!f && !a);
+  ph.querySelectorAll(".pin").forEach((p) => p.classList.toggle("on", !!f && p.dataset.sel === f.flag_id));
+  const say = $("#absent-say");
+  say.hidden = !(f && !a);
+  if (f && !a) say.textContent = `No ${flagTitle(f).title.replace(/\s*\(.*\)$/, "").toLowerCase()} found in the photo`;
+  const [y0, x0, y1, x1] = a || [500, 500, 500, 500], pad = a ? 18 : 0;
+  const box = { x: Math.max(0, x0 - pad), y: Math.max(0, y0 - pad) };
+  box.width = Math.min(1000, x1 + pad) - box.x; box.height = Math.min(1000, y1 + pad) - box.y;
+  // the CSS properties animate the move; the attributes are the fallback for browsers that can't
+  ph.querySelectorAll(".hole, .halo").forEach((el) => { for (const k in box) { el.setAttribute(k, box[k]); el.style[k] = `${box[k]}px`; } });
+  ph.querySelector(".halo").classList.toggle("dash", !!f && !f.box && !!a);
+  ph.querySelectorAll(".spot .more").forEach((el) => el.remove());
+  const ns = "http://www.w3.org/2000/svg", mask = ph.querySelector("#spot-hole"), svg = ph.querySelector(".spot");
+  spotsOf(f).slice(1).forEach(([b0, b1, b2, b3]) => {
+    const r = { x: Math.max(0, b1 - 18), y: Math.max(0, b0 - 18) };
+    r.width = Math.min(1000, b3 + 18) - r.x; r.height = Math.min(1000, b2 + 18) - r.y;
+    [[mask, "hole more", "#000"], [svg, "halo more", null]].forEach(([parent, cls, fill]) => {
+      const el = document.createElementNS(ns, "rect");
+      el.setAttribute("class", cls);
+      if (fill) el.setAttribute("fill", fill);
+      for (const k in r) el.setAttribute(k, r[k]);
+      parent.appendChild(el);
+    });
+  });
+}
+
+// replay the entrance only when the card shows something new, not on every redraw
+function swap(key) { const fresh = state.res.last !== key; state.res.last = key; return fresh ? "swap" : ""; }
+
+function renderHead() {
+  const { list } = state.res;
+  const eye = list.filter(isEye).length, fixes = list.filter(isFix).length;
+  const v = $("#verdict"), sub = $("#res-sub");
+  if (eye) { v.innerHTML = `<em>${plural(eye, "question", "questions")}</em> for you`; sub.textContent = fixes ? `Then ${plural(fixes, "fix goes", "fixes go")} to the photo team.` : "Then the result is final."; }
+  else if (fixes) { v.textContent = `${plural(fixes, "fix", "fixes")} for the photo team`; sub.textContent = "Ready to send. Copy the notes and pass them on."; }
+  else { v.textContent = "Matches the recipe"; sub.textContent = "Everything the recipe shows is on the plate, and nothing else is."; }
+  v.className = `verdict${!eye && !fixes ? " ok" : ""}`;
+}
+
+function drawPanel() {
+  const R = state.res, panel = $("#panel");
+  if (!panel) return;
+  document.querySelectorAll("#map .pin").forEach((p) => { p.className = `pin t-${tone(byId(p.dataset.sel))}`; });
+  document.querySelectorAll("#map [data-mini]").forEach((m) => { m.className = `mini t-${tone(byId(m.dataset.mini))}`; });
+  const f = R.sel && byId(R.sel);
+  panel.innerHTML = f ? detailHTML(f) : R.view === "list" ? listHTML() : extraHTML(R.view);
+  spot(f || null);
+  renderHead();
+}
+
+function listHTML() {
+  const { list } = state.res;
+  if (!list.length) return `<div class="detail ${swap("empty")}"><h2 class="d-title">Nothing to fix</h2>
+    <p class="say">ShotCheck found nothing on the plate that differs from the recipe.</p></div>`;
+  const eye = list.filter(isEye), fixes = fixesOf(list), cleared = list.filter(isCleared);
+  const row = (f) => `<button class="f-row${isCleared(f) ? " is-done" : ""}" data-sel="${f.flag_id}"><span class="mini t-${tone(f)}">${f.no}</span>
+    <span class="t">${esc(isFix(f) ? (flagTitle(f).looks ? "Remove the unnamed item" : bare(flagTitle(f).action)) : shortName(f))}</span>
+    ${isEye(f) ? `<span class="tag ask">Answer</span>` : isCleared(f) ? "" : `<span class="tag ${fixTone(f)}">${SEV[fixTone(f)]}</span>`}<span class="go" aria-hidden="true"></span></button>`;
+  const sec = (h, xs) => xs.length ? `<div class="sec"><h3>${h} <span class="n num">${xs.length}</span></h3>${xs.map(row).join("")}</div>` : "";
+  const foot = fixes.length ? `<div class="card-foot">
+    <button class="btn ${eye.length ? "ghost" : "primary"} sm" data-copy>Copy notes</button><button class="btn ghost sm" data-download>Download</button></div>` : "";
+  return `<div class="${swap("list")}">${sec("Your answer needed", eye)}${sec("For the photo team", fixes)}${sec("Cleared by you", cleared)}${foot}</div>`;
+}
+
+function detailHTML(f) {
+  const R = state.res, order = ordered(), k = order.indexOf(f);
+  const t = flagTitle(f), [yes, no] = ASK[f.kind] || ASK.couldnt_check, asked = f.tone === "unsure";
+  const tag = isEye(f) ? `<span class="tag ask">Question</span>` : isCleared(f) ? `<span class="tag done">Cleared</span>`
+    : `<span class="tag ${fixTone(f)}">${SEV[fixTone(f)]}</span>`;
+  const crop = closeUps(f);
+  const say = (text) => text ? `<p class="say">${esc(text)}</p>` : "";
+  const body = asked ? say(`${t.looks ? `It looks like ${t.looks}. ` : ""}${clean(f.sentence)}`)
+    : `${f.edit_note ? `<div class="team-note"><b>Note for the photo team</b>${esc(f.edit_note)}</div>` : ""}${say(clean(f.sentence))}`;
+  let act = "";
+  if (asked && f.decision) act = `<div class="said${f.decision === "approve" ? "" : " plain"}">${f.decision === "approve" ? `${esc(yes)}. Added to the edit list.` : `${esc(no)}. Nothing to fix.`}
+    <span class="push"><button class="quiet-link" data-undo>Undo</button></span></div>`;
+  else if (asked) act = `<div class="answers"><button class="ans yes" data-d="approve">${esc(yes)}</button><button class="ans no" data-d="reject">${esc(no)}</button></div>`;
+  else if (isCleared(f)) act = `<div class="said plain">Reported as a mistake. It's off the edit list.<span class="push"><button class="quiet-link" data-undo>Undo</button></span></div>`;
+  else if (R.report.has(f.flag_id)) act = `<div class="said plain">Take this fix off the edit list?
+    <span class="push"><button class="btn sm" data-report-yes>Yes, it's a mistake</button><button class="quiet-link" data-report-no>Keep it</button></span></div>`;
+  const canReport = !asked && !isCleared(f) && !R.report.has(f.flag_id);
+  return `<div class="detail ${swap("d" + f.flag_id)}" tabindex="-1">
+    <div class="d-nav"><button class="d-back" data-back>← All findings</button>
+      <div class="pager"><span class="num">${k + 1} of ${order.length}</span><button class="round" data-step="-1" aria-label="Previous finding">‹</button><button class="round" data-step="1" aria-label="Next finding">›</button></div></div>
+    <p class="eyebrow">${tag}${esc(KIND[f.kind] || cap(f.kind))}</p>
+    <h2 class="d-title">${esc(asked || isCleared(f) ? t.title : t.action)}</h2>
+    ${asked ? `<p class="d-q">${esc(QUESTION[f.kind] || QUESTION.couldnt_check)}</p>` : ""}
+    ${crop}${body}${act}
+    ${R.err ? `<div class="error" role="alert"><b>Not saved.</b><span>${esc(R.err)}</span></div>` : ""}
+    <div class="d-links"><button class="quiet-link" data-why aria-expanded="${!!R.why[f.flag_id]}">${R.why[f.flag_id] ? "Hide how ShotCheck decided" : "How did ShotCheck decide?"}</button>
+      ${canReport ? `<button class="quiet-link danger" data-report>Report a mistake</button>` : ""}</div>
+    ${R.why[f.flag_id] || ""}</div>`;
+}
+
+// A close-up of the item. When it has a box, it is cut from the photo at that box, so it always shows the same spot as the pin
+// (the engine's saved crop is sometimes of another spot). A missing item shows the area ShotCheck searched.
+function closeUps(f) {
+  const boxes = spotsOf(f);
+  return boxes.length > 1 ? `<div class="crops">${boxes.map((b) => closeUp(f, b, 2.1 / boxes.length)).join("")}</div>` : closeUp(f);
+}
+
+function closeUp(f, box = f.box, ratio = 2.1) {
+  const img = $("#map-photo img"), W = img && img.naturalWidth, H = img && img.naturalHeight;
+  if (!(box && W && H)) return f.crop ? `<img class="crop" src="${esc(f.crop)}" alt="The area ShotCheck searched" data-zoom>`
+    : `<div class="nocrop">${f.kind === "missing" ? "ShotCheck searched the whole photo, tile by tile, and didn't find it." : "No close-up for this one."}</div>`;
+  const [y0, x0, y1, x1] = box;
+  // centre a frame of the card's shape on the item, with a little room around it, kept inside the photo
+  const fit = (lo, hi, len, max) => { len = Math.min(len, max); const a = Math.max(0, Math.min(max - len, (lo + hi) / 2 - len / 2)); return [a, len]; };
+  let w = (x1 - x0) / 1000 * W * 1.3, h = (y1 - y0) / 1000 * H * 1.3;
+  if (w / h < ratio) w = h * ratio; else h = w / ratio;
+  const [x, ww] = fit(x0 / 1000 * W, x1 / 1000 * W, w, W), [y, hh] = fit(y0 / 1000 * H, y1 / 1000 * H, h, H);
+  const tight = [x0 * W / 1000, y0 * H / 1000, (x1 - x0) * W / 1000, (y1 - y0) * H / 1000];
+  const pad = Math.max(tight[2], tight[3]) * 0.12;
+  const zoomBox = [Math.max(0, tight[0] - pad), Math.max(0, tight[1] - pad)];
+  zoomBox.push(Math.min(W, tight[0] + tight[2] + pad) - zoomBox[0], Math.min(H, tight[1] + tight[3] + pad) - zoomBox[1]);
+  const src = esc(img.getAttribute("src"));
+  return `<button class="crop" data-zoom data-src="${src}" data-w="${W}" data-h="${H}" data-box="${zoomBox.map(Math.round).join(" ")}" aria-label="Show this spot larger">
+    <svg viewBox="${[x, y, ww, hh].map(Math.round).join(" ")}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${src}" width="${W}" height="${H}"/></svg></button>`;
+}
+
+function extraHTML(view) {
+  const R = state.res;
+  const body = view === "notes"
+    ? `<h2 class="d-title">Also looked at</h2><ul class="plain-list">${R.notes.map((n) => `<li>${esc(clean(n.sentence))}</li>`).join("")}</ul>`
+    : `<h2 class="d-title">The recipe it checked against</h2>
+      <div class="recipe-cols">${R.recipe.ingredients.map((g) => `<div><span class="q num">${esc([g.amount, g.unit].filter(Boolean).join(" "))}</span> ${esc(g.name)}</div>`).join("")}</div>`;
+  return `<div class="detail ${swap(view)}" tabindex="-1"><div class="d-nav"><button class="d-back" data-back>← All findings</button></div>${body}</div>`;
+}
+
+function editList() {
+  const { list, title } = state.res;
+  const fixes = fixesOf(list);
+  const lines = fixes.map((f, i) => `${i + 1}. ${flagTitle(f).action}${f.edit_note ? `\n   ${f.edit_note}` : ""}`);
+  return `${title}\n${plural(fixes.length, "fix", "fixes")} for the photo team\n\n${lines.join("\n")}\n`;
+}
+
+function toast(text) {
+  document.querySelectorAll(".toast").forEach((t) => t.remove());
+  const t = document.createElement("div");
+  t.className = "toast"; t.setAttribute("role", "status"); t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+async function decide(f, decision, btn) {
+  const R = state.res;
+  if (btn) btn.disabled = true;
+  try { await api(`/api/review/live/${R.cid}/${f.flag_id}`, { method: "POST", body: JSON.stringify({ decision, flag_key: f.flag_key }) }); }
+  catch (e) { R.err = e.message; drawPanel(); return false; }
+  f.decision = decision === "not_sure" ? null : decision;
+  R.err = "";
+  return true;
+}
+
+function openFinding(id, fromPhoto) {
+  const R = state.res;
+  R.sel = id; R.view = "list"; R.err = "";
+  drawPanel();
+  const d = $("#panel .detail");
+  if (d) d.focus({ preventScroll: true });
+  // on a phone the card sits under the photo, so bring it up
+  if (fromPhoto && matchMedia("(max-width: 900px)").matches) $("#panel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeFinding() {
+  const R = state.res, was = R.sel;
+  R.sel = null; R.view = "list"; R.err = "";
+  drawPanel();
+  return was;
+}
+
+// point at a line, a pin or a chip: the photo lights up that spot. While a finding is open, the photo stays on it.
+function hoverAt(el) {
+  const R = state.res;
+  if (!R || R.sel) return;
+  const h = el && el.closest("[data-sel]");
+  const id = h ? h.dataset.sel : null;
+  spot(id ? byId(id) : null);
+  document.querySelectorAll("#map .f-row, #map .gone").forEach((x) => x.classList.toggle("hot", x.dataset.sel === id));
+}
+
+function wireResult() {
+  const map = $("#map");
+  map.addEventListener("pointerover", (e) => hoverAt(e.target));
+  map.addEventListener("pointerleave", () => hoverAt(null));
+  map.addEventListener("focusin", (e) => hoverAt(e.target));
+  map.addEventListener("click", async (e) => {
+    const R = state.res, b = e.target.closest("button, [data-zoom]");
+    if (!b) return;
+    if (b.dataset.zoom !== undefined) return zoom(b);
+    if (b.dataset.copy !== undefined) {
+      try { await navigator.clipboard.writeText(editList()); toast("Copied. Paste the notes into your message to the photo team."); }
+      catch (err) { toast("Couldn't copy here. Use Download instead."); }
+      return;
+    }
+    if (b.dataset.download !== undefined) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([editList()], { type: "text/plain" }));
+      a.download = `${R.cid}-edit-list.txt`; a.click(); return;
+    }
+    if (b.dataset.view) { R.sel = null; R.view = b.dataset.view; drawPanel(); $("#panel .detail").focus({ preventScroll: true }); return; }
+    if (b.dataset.sel) return openFinding(b.dataset.sel, b.classList.contains("pin") || b.classList.contains("gone"));
+    if (b.dataset.back !== undefined) return closeFinding();
+    const f = R.sel && byId(R.sel);
+    if (!f) return;
+    if (b.dataset.step) { const o = ordered(), k = o.indexOf(f); return openFinding(o[(k + +b.dataset.step + o.length) % o.length].flag_id); }
+    if (b.dataset.d) {
+      if (!(await decide(f, b.dataset.d, b))) return;
+      drawPanel();
+      // show the answer for a moment, then go on to the next open question, or back to the list when none is left
+      setTimeout(() => {
+        if (state.res !== R || R.sel !== f.flag_id) return;
+        const next = R.list.find(isEye);
+        if (next) openFinding(next.flag_id); else closeFinding();
+      }, 700);
+      return;
+    }
+    if (b.dataset.undo !== undefined) { if (await decide(f, "not_sure", b)) drawPanel(); return; }
+    if (b.dataset.report !== undefined) { R.report.add(f.flag_id); return drawPanel(); }
+    if (b.dataset.reportNo !== undefined) { R.report.delete(f.flag_id); return drawPanel(); }
+    if (b.dataset.reportYes !== undefined) {
+      if (!(await decide(f, "reject", b))) return;
+      R.report.delete(f.flag_id); closeFinding(); toast("Taken off the edit list."); return;
+    }
+    if (b.dataset.why !== undefined) {
+      const id = f.flag_id;
+      if (R.why[id]) { delete R.why[id]; return drawPanel(); }
+      R.why[id] = `<div class="why"><div class="sk" style="width:70%"></div></div>`; drawPanel();
+      R.why[id] = await whyHTML(R.cid, id, R.chosen); if (state.res === R) drawPanel();
+    }
+  });
+}
+
+// on a result: Esc goes back to the list, ← and → move through the findings
+document.addEventListener("keydown", (e) => {
+  const R = state.res;
+  if (!R || !$("#map") || e.metaKey || e.ctrlKey || e.altKey || $(".lightbox") || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "Escape" && (R.sel || R.view !== "list")) {
+    const was = closeFinding();
+    const row = was && $(`#panel .f-row[data-sel="${was}"]`);
+    if (row) row.focus({ preventScroll: true });
+  } else if (R.sel && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    const o = ordered(), k = o.indexOf(byId(R.sel));
+    openFinding(o[(k + (e.key === "ArrowRight" ? 1 : -1) + o.length) % o.length].flag_id);
+  }
+});
+
+function zoom(el) {
+  const lb = document.createElement("div");
+  lb.className = "lightbox";
+  if (el.tagName === "IMG") lb.innerHTML = `<img src="${el.src}" alt="${esc(el.alt)}">`;
+  else {
+    const [, , w, h] = el.dataset.box.split(" ").map(Number);
+    lb.innerHTML = `<svg viewBox="${esc(el.dataset.box)}" role="img" aria-label="A closer look at this spot" style="width:min(92vw, 900px, ${(86 * w / h).toFixed(1)}vh);aspect-ratio:${w} / ${h}">
+      <image href="${esc(el.dataset.src)}" width="${esc(el.dataset.w)}" height="${esc(el.dataset.h)}"/></svg>`;
+  }
+  lb.addEventListener("click", () => lb.remove());
+  document.addEventListener("keydown", function k(ev) { if (ev.key === "Escape") { lb.remove(); document.removeEventListener("keydown", k); } });
+  document.body.appendChild(lb);
+}
+
+const VERDICT = { confirmed: "a problem", dropped: "no problem", unsure: "unsure, for a person" };
+const RESULT = { problem_present: "a problem", problem_absent: "no problem", unclear: "unclear", no_conclusion: "no answer" };
+const TOOL = { zoom_check: "a close-up", hunt: "a search of the whole plate", second_opinion: "a second opinion", settle: "one more look to settle it",
+  submit_verdicts: "its decisions", start_case: "the check", compare_sheets: "the recipe versions" };
+
+async function whyHTML(cid, id, chosen) {
+  let x;
+  try { x = await api(`/api/trace/live/${cid}?flag=${id}&path=${chosen}`); } catch (e) { return `<div class="why quiet">${esc(e.message)}</div>`; }
+  const parts = [];
+  (x.verdicts || []).forEach((v) => parts.push(`<div class="step"><b>${esc(v.decided_by)} decided: ${esc(VERDICT[v.verdict] || v.verdict)}</b>${esc(clean(v.sentence))}</div>`));
+  (x.manager_calls || []).forEach((m) => parts.push(`<div class="step"><b>The AI manager asked for ${esc(TOOL[m.tool] || m.tool)}</b>${esc(m.reason || "")}</div>`));
+  (x.checks || []).filter((c) => !c.missing).forEach((c) => {
+    const ans = Array.isArray(c.answers) ? c.answers.map((a) => typeof a === "string" ? a : (a.answer || a.choice || a.label || JSON.stringify(a))).join(" · ") : "";
+    parts.push(`<div class="step"><b>${esc(cap(String(c.type || "check").replace(/_/g, " ")))}: ${esc(RESULT[c.result] || c.result || "")}</b>${esc(c.question || "")}
+      ${ans ? `<div class="ans">Answers: ${esc(ans)}</div>` : ""}<div class="ans">${(c.ai_calls || []).length} AI ${(c.ai_calls || []).length === 1 ? "call" : "calls"}${c.ai_calls && c.ai_calls[0] && c.ai_calls[0].model ? `, ${esc(MODEL(c.ai_calls[0].model))}` : ""}</div></div>`);
+  });
+  return `<div class="why">${parts.join("") || `<div class="quiet">No steps were recorded for this one.</div>`}</div>`;
+}
+
+route();
+</script>
+</body>
+</html>

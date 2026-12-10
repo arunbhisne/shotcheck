@@ -1,0 +1,5159 @@
+{
+ "version": "w13",
+ "note": "The shared food vocabulary, used by every step. One ID per food, with names in English, German and Dutch; visual families for matching plain descriptions; same_look_groups for foods a photo can't tell apart (they count as one food); look-alike pairs a close-up answer is checked against; allergens and roles (protein, starch, vegetable...) for severity; 'kitchen_made' for dish parts a recipe makes from its own foods, never offered in a close-up unless delivered ready-made; and the field guide, which defines every field of the Recipe Reader's plate map and its allowed words.",
+ "classes": {
+  "leafy_herb": "small green leaves or sprigs of a fresh herb, or cress / sprouts",
+  "green_strands": "thin green strands or rings (chives, spring onion greens)",
+  "salad_leaf": "salad or cooking leaves (rocket, spinach, lettuce, kale)",
+  "cabbage": "cabbage, shredded or in pieces",
+  "root_veg": "root vegetables and squash",
+  "fruit_veg": "fruiting or other vegetables (tomato, pepper, courgette, olives)",
+  "green_veg": "green vegetables (broccoli, beans, peas, asparagus)",
+  "onion": "onion family, garlic, ginger",
+  "mushroom": "mushrooms",
+  "chilli": "fresh chilli or chilli flakes",
+  "citrus": "citrus fruit or wedges",
+  "fruit": "fruit and dried fruit",
+  "legume": "beans, lentils, chickpeas",
+  "poultry": "chicken, turkey, duck",
+  "meat": "red meat, pork, mince, sausages, bacon",
+  "fish": "fish",
+  "seafood": "prawns and shellfish",
+  "plant_protein": "tofu, tempeh, falafel",
+  "egg": "egg",
+  "cheese": "cheese",
+  "dairy_sauce": "yoghurt, sour cream, cream",
+  "grain": "rice and grains",
+  "pasta": "pasta, noodles, gnocchi",
+  "bread": "bread, wraps, breadcrumbs, croutons",
+  "starch": "potato and other starchy sides",
+  "seeds": "seeds",
+  "nuts": "nuts",
+  "sauce": "sauces, dressings, dips, condiments",
+  "fat": "butter",
+  "spice": "spices and dried herbs",
+  "pantry": "cupboard items: oil, salt, pepper, sugar, water, flour, stock",
+  "unknown": "can't tell what kind of food it is"
+ },
+ "ingredients": {
+  "parsley": {
+   "en": [
+    "parsley",
+    "flat-leaf parsley",
+    "curly parsley"
+   ],
+   "de": [
+    "Petersilie",
+    "glatte Petersilie",
+    "krause Petersilie"
+   ],
+   "nl": [
+    "peterselie",
+    "platte peterselie"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "coriander",
+    "chervil"
+   ],
+   "looks": "flat or curly green leaves with jagged edges"
+  },
+  "coriander": {
+   "en": [
+    "coriander",
+    "cilantro",
+    "fresh coriander"
+   ],
+   "de": [
+    "Koriander",
+    "frischer Koriander"
+   ],
+   "nl": [
+    "koriander",
+    "verse koriander"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "parsley",
+    "chervil"
+   ],
+   "looks": "soft green leaves with rounded, lobed edges"
+  },
+  "basil": {
+   "en": [
+    "basil",
+    "fresh basil",
+    "basil leaves"
+   ],
+   "de": [
+    "Basilikum",
+    "frisches Basilikum"
+   ],
+   "nl": [
+    "basilicum",
+    "verse basilicum"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "mint",
+    "baby_spinach"
+   ],
+   "looks": "large smooth bright green oval leaves"
+  },
+  "mint": {
+   "en": [
+    "mint",
+    "fresh mint"
+   ],
+   "de": [
+    "Minze",
+    "frische Minze"
+   ],
+   "nl": [
+    "munt",
+    "verse munt"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "basil",
+    "parsley"
+   ],
+   "looks": "oval green leaves with toothed edges and visible veins"
+  },
+  "dill": {
+   "en": [
+    "dill",
+    "fresh dill"
+   ],
+   "de": [
+    "Dill"
+   ],
+   "nl": [
+    "dille"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "fennel_fronds",
+    "chives"
+   ],
+   "looks": "fine feathery thread-like green fronds"
+  },
+  "chervil": {
+   "en": [
+    "chervil"
+   ],
+   "de": [
+    "Kerbel"
+   ],
+   "nl": [
+    "kervel"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "parsley",
+    "coriander"
+   ],
+   "looks": "small lacy pale green leaves"
+  },
+  "cress": {
+   "en": [
+    "cress",
+    "garden cress",
+    "mustard cress",
+    "micro cress"
+   ],
+   "de": [
+    "Kresse",
+    "Gartenkresse",
+    "Shiso-Kresse"
+   ],
+   "nl": [
+    "tuinkers",
+    "kers",
+    "cress"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "microgreens",
+    "pea_shoots"
+   ],
+   "looks": "tiny round leaves on thin pale stems"
+  },
+  "microgreens": {
+   "en": [
+    "microgreens",
+    "micro herbs"
+   ],
+   "de": [
+    "Microgreens",
+    "Sprossen"
+   ],
+   "nl": [
+    "microgroenten"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "cress",
+    "pea_shoots"
+   ],
+   "looks": "tiny young leaves on short stems, mixed shapes"
+  },
+  "pea_shoots": {
+   "en": [
+    "pea shoots"
+   ],
+   "de": [
+    "Erbsensprossen"
+   ],
+   "nl": [
+    "erwtenscheuten"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "cress",
+    "microgreens"
+   ],
+   "looks": "small leaves with curly tendrils on pale stems"
+  },
+  "thyme": {
+   "en": [
+    "thyme",
+    "fresh thyme"
+   ],
+   "de": [
+    "Thymian"
+   ],
+   "nl": [
+    "tijm"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "oregano",
+    "rosemary"
+   ],
+   "looks": "tiny leaves along thin woody stems"
+  },
+  "rosemary": {
+   "en": [
+    "rosemary"
+   ],
+   "de": [
+    "Rosmarin"
+   ],
+   "nl": [
+    "rozemarijn"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "thyme"
+   ],
+   "looks": "short needle-like leaves on a woody stem"
+  },
+  "oregano": {
+   "en": [
+    "oregano",
+    "fresh oregano"
+   ],
+   "de": [
+    "Oregano"
+   ],
+   "nl": [
+    "oregano"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "thyme",
+    "marjoram"
+   ],
+   "looks": "small oval leaves, often dried as green flakes"
+  },
+  "marjoram": {
+   "en": [
+    "marjoram"
+   ],
+   "de": [
+    "Majoran"
+   ],
+   "nl": [
+    "marjolein"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "oregano",
+    "thyme"
+   ],
+   "looks": "small soft oval grey-green leaves"
+  },
+  "sage": {
+   "en": [
+    "sage"
+   ],
+   "de": [
+    "Salbei"
+   ],
+   "nl": [
+    "salie"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "basil"
+   ],
+   "looks": "soft grey-green oval leaves with a velvety surface"
+  },
+  "fennel_fronds": {
+   "en": [
+    "fennel fronds"
+   ],
+   "de": [
+    "Fenchelgrün"
+   ],
+   "nl": [
+    "venkelgroen"
+   ],
+   "class": "leafy_herb",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "dill"
+   ],
+   "looks": "fine feathery fronds like dill, lighter green"
+  },
+  "chives": {
+   "en": [
+    "chives",
+    "chive"
+   ],
+   "de": [
+    "Schnittlauch"
+   ],
+   "nl": [
+    "bieslook"
+   ],
+   "class": "green_strands",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "spring_onion",
+    "dill"
+   ],
+   "looks": "thin green hollow tubes, cut into small rings or long straws"
+  },
+  "spring_onion": {
+   "en": [
+    "spring onion",
+    "green onion",
+    "scallion"
+   ],
+   "de": [
+    "Frühlingszwiebel",
+    "Lauchzwiebel"
+   ],
+   "nl": [
+    "lente-ui",
+    "bosui"
+   ],
+   "class": "green_strands",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "chives",
+    "leek"
+   ],
+   "looks": "green and white rings, wider than chives"
+  },
+  "rocket": {
+   "en": [
+    "rocket",
+    "arugula",
+    "wild rocket"
+   ],
+   "de": [
+    "Rucola",
+    "Rauke"
+   ],
+   "nl": [
+    "rucola"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "baby_leaf_mix",
+    "watercress",
+    "lambs_lettuce"
+   ]
+  },
+  "baby_spinach": {
+   "en": [
+    "baby spinach",
+    "spinach"
+   ],
+   "de": [
+    "Babyspinat",
+    "Spinat",
+    "Blattspinat"
+   ],
+   "nl": [
+    "babyspinazie",
+    "spinazie"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "rocket",
+    "baby_leaf_mix"
+   ]
+  },
+  "baby_leaf_mix": {
+   "en": [
+    "baby leaf mix",
+    "mixed salad leaves",
+    "salad leaves",
+    "baby leaves"
+   ],
+   "de": [
+    "Babyleaf-Salat",
+    "Blattsalat-Mix",
+    "Salatmix"
+   ],
+   "nl": [
+    "babyleaf",
+    "gemengde sla",
+    "slamix"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "rocket",
+    "baby_spinach",
+    "lambs_lettuce"
+   ]
+  },
+  "lambs_lettuce": {
+   "en": [
+    "lamb's lettuce",
+    "corn salad"
+   ],
+   "de": [
+    "Feldsalat",
+    "Nüsslisalat"
+   ],
+   "nl": [
+    "veldsla"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "baby_leaf_mix",
+    "rocket"
+   ]
+  },
+  "lettuce": {
+   "en": [
+    "lettuce",
+    "little gem",
+    "romaine",
+    "iceberg lettuce"
+   ],
+   "de": [
+    "Salat",
+    "Kopfsalat",
+    "Römersalat",
+    "Eisbergsalat",
+    "Little Gem"
+   ],
+   "nl": [
+    "sla",
+    "kropsla",
+    "romaine",
+    "ijsbergsla"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "baby_leaf_mix",
+    "cabbage_pointed",
+    "cabbage_savoy"
+   ]
+  },
+  "watercress": {
+   "en": [
+    "watercress"
+   ],
+   "de": [
+    "Brunnenkresse"
+   ],
+   "nl": [
+    "waterkers"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "rocket",
+    "cress"
+   ]
+  },
+  "kale": {
+   "en": [
+    "kale",
+    "cavolo nero"
+   ],
+   "de": [
+    "Grünkohl",
+    "Schwarzkohl"
+   ],
+   "nl": [
+    "boerenkool",
+    "palmkool"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "baby_spinach",
+    "cabbage_savoy"
+   ]
+  },
+  "pak_choi": {
+   "en": [
+    "pak choi",
+    "bok choy"
+   ],
+   "de": [
+    "Pak Choi"
+   ],
+   "nl": [
+    "paksoi"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "baby_spinach",
+    "cabbage_pointed"
+   ]
+  },
+  "cabbage_pointed": {
+   "en": [
+    "pointed cabbage",
+    "sweetheart cabbage",
+    "hispi cabbage"
+   ],
+   "de": [
+    "Spitzkohl"
+   ],
+   "nl": [
+    "spitskool"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_white",
+    "cabbage_savoy"
+   ]
+  },
+  "cabbage_white": {
+   "en": [
+    "white cabbage",
+    "cabbage"
+   ],
+   "de": [
+    "Weißkohl",
+    "Weisskohl",
+    "Kohl"
+   ],
+   "nl": [
+    "witte kool",
+    "kool"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_pointed",
+    "coleslaw_mix"
+   ]
+  },
+  "cabbage_red": {
+   "en": [
+    "red cabbage"
+   ],
+   "de": [
+    "Rotkohl",
+    "Blaukraut",
+    "Rotkraut"
+   ],
+   "nl": [
+    "rode kool"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "radicchio",
+    "red_onion"
+   ]
+  },
+  "cabbage_savoy": {
+   "en": [
+    "savoy cabbage"
+   ],
+   "de": [
+    "Wirsing"
+   ],
+   "nl": [
+    "savooiekool"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_pointed",
+    "kale",
+    "lettuce"
+   ]
+  },
+  "coleslaw_mix": {
+   "en": [
+    "coleslaw mix",
+    "shredded cabbage and carrot"
+   ],
+   "de": [
+    "Krautsalat-Mischung",
+    "Coleslaw-Mix"
+   ],
+   "nl": [
+    "koolsla mix"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_white",
+    "carrot"
+   ]
+  },
+  "stir_fry_mix": {
+   "en": [
+    "stir-fry vegetable mix",
+    "stir fry mix"
+   ],
+   "de": [
+    "Stir Fry Mix",
+    "Wokgemüse",
+    "Wok-Gemüse"
+   ],
+   "nl": [
+    "wokgroenten"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "coleslaw_mix"
+   ]
+  },
+  "brussels_sprouts": {
+   "en": [
+    "brussels sprouts"
+   ],
+   "de": [
+    "Rosenkohl"
+   ],
+   "nl": [
+    "spruitjes"
+   ],
+   "class": "cabbage",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_savoy"
+   ]
+  },
+  "radicchio": {
+   "en": [
+    "radicchio"
+   ],
+   "de": [
+    "Radicchio"
+   ],
+   "nl": [
+    "radicchio"
+   ],
+   "class": "salad_leaf",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_red"
+   ]
+  },
+  "carrot": {
+   "en": [
+    "carrot",
+    "carrots"
+   ],
+   "de": [
+    "Karotte",
+    "Möhre",
+    "Rüebli",
+    "Karotten",
+    "Möhren"
+   ],
+   "nl": [
+    "wortel",
+    "winterpeen",
+    "peen"
+   ],
+   "class": "root_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "sweet_potato",
+    "pumpkin",
+    "parsnip"
+   ]
+  },
+  "parsnip": {
+   "en": [
+    "parsnip"
+   ],
+   "de": [
+    "Pastinake"
+   ],
+   "nl": [
+    "pastinaak"
+   ],
+   "class": "root_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "carrot",
+    "celeriac"
+   ]
+  },
+  "beetroot": {
+   "en": [
+    "beetroot",
+    "beet"
+   ],
+   "de": [
+    "Rote Bete",
+    "Rande",
+    "Rote Rübe"
+   ],
+   "nl": [
+    "rode biet",
+    "biet"
+   ],
+   "class": "root_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cabbage_red",
+    "red_onion"
+   ]
+  },
+  "celeriac": {
+   "en": [
+    "celeriac"
+   ],
+   "de": [
+    "Knollensellerie",
+    "Sellerie"
+   ],
+   "nl": [
+    "knolselderij"
+   ],
+   "class": "root_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "parsnip",
+    "potato"
+   ]
+  },
+  "radish": {
+   "en": [
+    "radish",
+    "radishes"
+   ],
+   "de": [
+    "Radieschen",
+    "Rettich"
+   ],
+   "nl": [
+    "radijs",
+    "radijsjes"
+   ],
+   "class": "root_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "red_onion",
+    "beetroot"
+   ]
+  },
+  "potato": {
+   "en": [
+    "potato",
+    "potatoes",
+    "baby potatoes",
+    "new potatoes"
+   ],
+   "de": [
+    "Kartoffel",
+    "Kartoffeln",
+    "Drillinge",
+    "Erdäpfel"
+   ],
+   "nl": [
+    "aardappel",
+    "aardappelen",
+    "krieltjes"
+   ],
+   "class": "starch",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": ["sweet_potato", "celeriac", "pineapple"]
+  },
+  "sweet_potato": {
+   "en": [
+    "sweet potato"
+   ],
+   "de": [
+    "Süßkartoffel",
+    "Süsskartoffel"
+   ],
+   "nl": [
+    "zoete aardappel"
+   ],
+   "class": "starch",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "carrot",
+    "pumpkin",
+    "potato"
+   ]
+  },
+  "pumpkin": {
+   "en": [
+    "pumpkin",
+    "butternut squash",
+    "squash",
+    "hokkaido"
+   ],
+   "de": [
+    "Kürbis",
+    "Butternut",
+    "Hokkaido-Kürbis"
+   ],
+   "nl": [
+    "pompoen",
+    "flespompoen"
+   ],
+   "class": "root_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "sweet_potato",
+    "carrot"
+   ]
+  },
+  "zucchini": {
+   "en": [
+    "courgette",
+    "zucchini"
+   ],
+   "de": [
+    "Zucchini",
+    "Zucchetti"
+   ],
+   "nl": [
+    "courgette"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cucumber",
+    "green_beans"
+   ]
+  },
+  "cucumber": {
+   "en": [
+    "cucumber"
+   ],
+   "de": [
+    "Gurke",
+    "Salatgurke"
+   ],
+   "nl": [
+    "komkommer"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "zucchini"
+   ]
+  },
+  "aubergine": {
+   "en": [
+    "aubergine",
+    "eggplant"
+   ],
+   "de": [
+    "Aubergine"
+   ],
+   "nl": [
+    "aubergine"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "zucchini",
+    "mushroom"
+   ]
+  },
+  "bell_pepper": {
+   "en": [
+    "bell pepper",
+    "pepper",
+    "red pepper",
+    "yellow pepper",
+    "green pepper",
+    "sweet pepper"
+   ],
+   "de": [
+    "Paprika",
+    "Peperoni (CH)",
+    "Spitzpaprika"
+   ],
+   "nl": [
+    "paprika",
+    "puntpaprika"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "chilli_pepper",
+    "tomato"
+   ]
+  },
+  "chilli_pepper": {
+   "en": [
+    "chilli",
+    "chili",
+    "fresh chilli",
+    "red chilli",
+    "green chilli",
+    "jalapeño"
+   ],
+   "de": [
+    "Chili",
+    "Chilischote",
+    "Peperoni (DE)",
+    "Peperoncini",
+    "Jalapeño"
+   ],
+   "nl": [
+    "rode peper",
+    "chilipeper",
+    "peper"
+   ],
+   "class": "chilli",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "bell_pepper",
+    "chilli_flakes"
+   ]
+  },
+  "chilli_flakes": {
+   "en": [
+    "chilli flakes",
+    "chili flakes",
+    "red pepper flakes"
+   ],
+   "de": [
+    "Chiliflocken"
+   ],
+   "nl": [
+    "chilivlokken"
+   ],
+   "class": "chilli",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "chilli_pepper",
+    "paprika_powder"
+   ]
+  },
+  "tomato": {
+   "en": [
+    "tomato",
+    "tomatoes",
+    "plum tomato",
+    "vine tomato"
+   ],
+   "de": [
+    "Tomate",
+    "Tomaten",
+    "Rispentomaten"
+   ],
+   "nl": [
+    "tomaat",
+    "tomaten",
+    "trostomaten"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cherry_tomato",
+    "bell_pepper"
+   ]
+  },
+  "cherry_tomato": {
+   "en": [
+    "cherry tomato",
+    "cherry tomatoes",
+    "baby plum tomatoes"
+   ],
+   "de": [
+    "Cherrytomate",
+    "Kirschtomaten",
+    "Cherrytomaten",
+    "Datteltomaten"
+   ],
+   "nl": [
+    "cherrytomaat",
+    "cherrytomaten",
+    "snoeptomaten"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "tomato",
+    "radish"
+   ]
+  },
+  "sun_dried_tomato": {
+   "en": [
+    "sun-dried tomato"
+   ],
+   "de": [
+    "getrocknete Tomaten"
+   ],
+   "nl": [
+    "zongedroogde tomaten"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "bell_pepper",
+    "tomato"
+   ]
+  },
+  "onion": {
+   "en": [
+    "onion",
+    "brown onion",
+    "yellow onion",
+    "white onion"
+   ],
+   "de": [
+    "Zwiebel",
+    "Gemüsezwiebel",
+    "gelbe Zwiebel"
+   ],
+   "nl": [
+    "ui",
+    "gele ui",
+    "uien"
+   ],
+   "class": "onion",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "red_onion",
+    "shallot",
+    "leek"
+   ]
+  },
+  "red_onion": {
+   "en": [
+    "red onion"
+   ],
+   "de": [
+    "rote Zwiebel"
+   ],
+   "nl": [
+    "rode ui"
+   ],
+   "class": "onion",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "onion",
+    "cabbage_red",
+    "shallot"
+   ]
+  },
+  "shallot": {
+   "en": [
+    "shallot"
+   ],
+   "de": [
+    "Schalotte"
+   ],
+   "nl": [
+    "sjalot"
+   ],
+   "class": "onion",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "onion",
+    "red_onion"
+   ]
+  },
+  "crispy_onions": {
+   "en": [
+    "crispy onions",
+    "fried onions"
+   ],
+   "de": [
+    "Röstzwiebeln"
+   ],
+   "nl": [
+    "gefrituurde uitjes",
+    "krokante uitjes"
+   ],
+   "class": "onion",
+   "role": "garnish",
+   "allergen": "gluten",
+   "lookalikes": [
+    "breadcrumbs",
+    "peanuts"
+   ]
+  },
+  "pickled_onion": {
+   "en": [
+    "pickled onion",
+    "pickled red onion"
+   ],
+   "de": [
+    "eingelegte Zwiebeln"
+   ],
+   "nl": [
+    "ingemaakte ui"
+   ],
+   "class": "onion",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "red_onion",
+    "radish"
+   ]
+  },
+  "garlic": {
+   "en": [
+    "garlic",
+    "garlic clove"
+   ],
+   "de": [
+    "Knoblauch",
+    "Knoblauchzehe"
+   ],
+   "nl": [
+    "knoflook",
+    "knoflookteen"
+   ],
+   "class": "onion",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "ginger",
+    "onion"
+   ]
+  },
+  "ginger": {
+   "en": [
+    "ginger",
+    "fresh ginger"
+   ],
+   "de": [
+    "Ingwer"
+   ],
+   "nl": [
+    "gember"
+   ],
+   "class": "onion",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "garlic"
+   ]
+  },
+  "leek": {
+   "en": [
+    "leek"
+   ],
+   "de": [
+    "Lauch",
+    "Porree"
+   ],
+   "nl": [
+    "prei"
+   ],
+   "class": "onion",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "spring_onion",
+    "onion"
+   ]
+  },
+  "fennel": {
+   "en": [
+    "fennel",
+    "fennel bulb"
+   ],
+   "de": [
+    "Fenchel"
+   ],
+   "nl": [
+    "venkel"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "onion",
+    "celery"
+   ]
+  },
+  "celery": {
+   "en": [
+    "celery",
+    "celery stick"
+   ],
+   "de": [
+    "Staudensellerie",
+    "Stangensellerie"
+   ],
+   "nl": [
+    "bleekselderij"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": "celery",
+   "lookalikes": [
+    "fennel",
+    "leek"
+   ]
+  },
+  "broccoli": {
+   "en": [
+    "broccoli",
+    "tenderstem broccoli",
+    "broccolini"
+   ],
+   "de": [
+    "Brokkoli",
+    "Broccoli",
+    "Bimi"
+   ],
+   "nl": [
+    "broccoli",
+    "bimi"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cauliflower",
+    "green_beans",
+    "romanesco"
+   ]
+  },
+  "cauliflower": {
+   "en": [
+    "cauliflower"
+   ],
+   "de": [
+    "Blumenkohl",
+    "Karfiol"
+   ],
+   "nl": [
+    "bloemkool"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "broccoli",
+    "romanesco"
+   ]
+  },
+  "romanesco": {
+   "en": [
+    "romanesco"
+   ],
+   "de": [
+    "Romanesco"
+   ],
+   "nl": [
+    "romanesco"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "broccoli",
+    "cauliflower"
+   ]
+  },
+  "green_beans": {
+   "en": [
+    "green beans",
+    "fine beans",
+    "runner beans"
+   ],
+   "de": [
+    "grüne Bohnen",
+    "Buschbohnen",
+    "Prinzessbohnen"
+   ],
+   "nl": [
+    "sperziebonen",
+    "boontjes"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "sugar_snap_peas",
+    "broccoli",
+    "asparagus"
+   ]
+  },
+  "sugar_snap_peas": {
+   "en": [
+    "sugar snap peas",
+    "mangetout",
+    "snow peas"
+   ],
+   "de": [
+    "Zuckerschoten"
+   ],
+   "nl": [
+    "peultjes",
+    "sugarsnaps"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "green_beans",
+    "edamame"
+   ]
+  },
+  "peas": {
+   "en": [
+    "peas",
+    "garden peas"
+   ],
+   "de": [
+    "Erbsen"
+   ],
+   "nl": [
+    "erwten",
+    "doperwten"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "edamame",
+    "sweetcorn"
+   ]
+  },
+  "edamame": {
+   "en": [
+    "edamame",
+    "soy beans"
+   ],
+   "de": [
+    "Edamame"
+   ],
+   "nl": [
+    "edamame"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": "soy",
+   "lookalikes": [
+    "peas",
+    "broad_beans"
+   ]
+  },
+  "broad_beans": {
+   "en": [
+    "broad beans",
+    "fava beans"
+   ],
+   "de": [
+    "Dicke Bohnen",
+    "Saubohnen"
+   ],
+   "nl": [
+    "tuinbonen"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "edamame",
+    "peas"
+   ]
+  },
+  "asparagus": {
+   "en": [
+    "asparagus",
+    "green asparagus"
+   ],
+   "de": [
+    "Spargel",
+    "grüner Spargel"
+   ],
+   "nl": [
+    "asperges",
+    "groene asperges"
+   ],
+   "class": "green_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "green_beans",
+    "broccoli"
+   ]
+  },
+  "mushroom": {
+   "en": [
+    "mushroom",
+    "mushrooms",
+    "chestnut mushrooms",
+    "button mushrooms"
+   ],
+   "de": [
+    "Champignons",
+    "Pilze",
+    "braune Champignons"
+   ],
+   "nl": [
+    "champignons",
+    "paddenstoelen",
+    "kastanjechampignons"
+   ],
+   "class": "mushroom",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "aubergine",
+    "onion"
+   ]
+  },
+  "oyster_mushroom": {
+   "en": [
+    "oyster mushrooms",
+    "king oyster mushrooms",
+    "oyster mushroom"
+   ],
+   "de": [
+    "Austernpilze",
+    "Kräuterseitling",
+    "Kräuterseitlinge"
+   ],
+   "nl": [
+    "oesterzwammen",
+    "koningsoesterzwammen"
+   ],
+   "class": "mushroom",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "mushroom"
+   ]
+  },
+  "chestnuts": {
+   "en": [
+    "chestnuts",
+    "cooked chestnuts"
+   ],
+   "de": [
+    "Maronen",
+    "Esskastanien"
+   ],
+   "nl": [
+    "kastanjes",
+    "tamme kastanjes"
+   ],
+   "class": "nuts",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "mushroom",
+    "hazelnuts"
+   ]
+  },
+  "sweetcorn": {
+   "en": [
+    "sweetcorn",
+    "corn"
+   ],
+   "de": [
+    "Mais"
+   ],
+   "nl": [
+    "mais"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "peas",
+    "chickpeas"
+   ]
+  },
+  "corn_on_the_cob": {
+   "en": [
+    "corn on the cob",
+    "corn cob"
+   ],
+   "de": [
+    "Maiskolben"
+   ],
+   "nl": [
+    "maiskolf"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "sweetcorn"
+   ]
+  },
+  "avocado": {
+   "en": [
+    "avocado"
+   ],
+   "de": [
+    "Avocado"
+   ],
+   "nl": [
+    "avocado"
+   ],
+   "class": "fruit_veg",
+   "role": "vegetable",
+   "allergen": null,
+   "lookalikes": [
+    "cucumber",
+    "edamame"
+   ]
+  },
+  "olives": {
+   "en": [
+    "olives",
+    "black olives",
+    "green olives",
+    "kalamata olives"
+   ],
+   "de": [
+    "Oliven",
+    "schwarze Oliven",
+    "Kalamata-Oliven"
+   ],
+   "nl": [
+    "olijven",
+    "zwarte olijven"
+   ],
+   "class": "fruit_veg",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "capers",
+    "sun_dried_tomato"
+   ]
+  },
+  "capers": {
+   "en": [
+    "capers"
+   ],
+   "de": [
+    "Kapern"
+   ],
+   "nl": [
+    "kappertjes"
+   ],
+   "class": "fruit_veg",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "olives",
+    "peas"
+   ]
+  },
+  "pickles": {
+   "en": [
+    "pickles",
+    "gherkins",
+    "cornichons"
+   ],
+   "de": [
+    "Gewürzgurken",
+    "Essiggurken",
+    "Cornichons"
+   ],
+   "nl": [
+    "augurken",
+    "augurk"
+   ],
+   "class": "fruit_veg",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "cucumber",
+    "capers"
+   ]
+  },
+  "lime": {
+   "en": [
+    "lime",
+    "lime wedge"
+   ],
+   "de": [
+    "Limette",
+    "Limettenspalte"
+   ],
+   "nl": [
+    "limoen",
+    "limoenpartje"
+   ],
+   "class": "citrus",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "lemon"
+   ]
+  },
+  "lemon": {
+   "en": [
+    "lemon",
+    "lemon wedge"
+   ],
+   "de": [
+    "Zitrone",
+    "Zitronenspalte"
+   ],
+   "nl": [
+    "citroen",
+    "citroenpartje"
+   ],
+   "class": "citrus",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "lime"
+   ]
+  },
+  "orange": {
+   "en": [
+    "orange"
+   ],
+   "de": [
+    "Orange"
+   ],
+   "nl": [
+    "sinaasappel"
+   ],
+   "class": "citrus",
+   "role": "fruit",
+   "allergen": null,
+   "lookalikes": [
+    "lemon"
+   ]
+  },
+  "apple": {
+   "en": [
+    "apple"
+   ],
+   "de": [
+    "Apfel"
+   ],
+   "nl": [
+    "appel"
+   ],
+   "class": "fruit",
+   "role": "fruit",
+   "allergen": null,
+   "lookalikes": [
+    "pear"
+   ]
+  },
+  "pear": {
+   "en": [
+    "pear"
+   ],
+   "de": [
+    "Birne"
+   ],
+   "nl": [
+    "peer"
+   ],
+   "class": "fruit",
+   "role": "fruit",
+   "allergen": null,
+   "lookalikes": [
+    "apple"
+   ]
+  },
+  "mango": {
+   "en": [
+    "mango"
+   ],
+   "de": [
+    "Mango"
+   ],
+   "nl": [
+    "mango"
+   ],
+   "class": "fruit",
+   "role": "fruit",
+   "allergen": null,
+   "lookalikes": [
+    "pineapple",
+    "sweet_potato"
+   ]
+  },
+  "pineapple": {
+   "en": [
+    "pineapple"
+   ],
+   "de": [
+    "Ananas"
+   ],
+   "nl": [
+    "ananas"
+   ],
+   "class": "fruit",
+   "role": "fruit",
+   "allergen": null,
+   "lookalikes": ["mango", "potato"]
+  },
+  "pomegranate": {
+   "en": [
+    "pomegranate seeds",
+    "pomegranate"
+   ],
+   "de": [
+    "Granatapfelkerne",
+    "Granatapfel"
+   ],
+   "nl": [
+    "granaatappelpitjes"
+   ],
+   "class": "fruit",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "cranberries",
+    "cherry_tomato"
+   ]
+  },
+  "cranberries": {
+   "en": [
+    "dried cranberries",
+    "cranberries"
+   ],
+   "de": [
+    "Cranberrys",
+    "getrocknete Cranberrys"
+   ],
+   "nl": [
+    "cranberries"
+   ],
+   "class": "fruit",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "raisins",
+    "pomegranate"
+   ]
+  },
+  "lingonberry_jam": {
+   "en": [
+    "lingonberry jam",
+    "lingonberries",
+    "cranberry sauce"
+   ],
+   "de": [
+    "Preiselbeermarmelade",
+    "Wildpreiselbeerenmarmelade",
+    "Wildpreiselbeermarmelade",
+    "Preiselbeeren"
+   ],
+   "nl": [
+    "vossenbessenjam"
+   ],
+   "class": "fruit",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "cranberries",
+    "jam"
+   ]
+  },
+  "raisins": {
+   "en": [
+    "raisins",
+    "sultanas"
+   ],
+   "de": [
+    "Rosinen"
+   ],
+   "nl": [
+    "rozijnen"
+   ],
+   "class": "fruit",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "cranberries"
+   ]
+  },
+  "dates": {
+   "en": [
+    "dates"
+   ],
+   "de": [
+    "Datteln"
+   ],
+   "nl": [
+    "dadels"
+   ],
+   "class": "fruit",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "raisins"
+   ]
+  },
+  "chickpeas": {
+   "en": [
+    "chickpeas"
+   ],
+   "de": [
+    "Kichererbsen"
+   ],
+   "nl": [
+    "kikkererwten"
+   ],
+   "class": "legume",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "sweetcorn",
+    "white_beans"
+   ]
+  },
+  "lentils": {
+   "en": [
+    "lentils",
+    "green lentils",
+    "red lentils",
+    "beluga lentils"
+   ],
+   "de": [
+    "Linsen",
+    "Belugalinsen",
+    "rote Linsen"
+   ],
+   "nl": [
+    "linzen"
+   ],
+   "class": "legume",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "quinoa",
+    "rice"
+   ]
+  },
+  "black_beans": {
+   "en": [
+    "black beans"
+   ],
+   "de": [
+    "schwarze Bohnen"
+   ],
+   "nl": [
+    "zwarte bonen"
+   ],
+   "class": "legume",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "kidney_beans",
+    "lentils"
+   ]
+  },
+  "kidney_beans": {
+   "en": [
+    "kidney beans",
+    "red kidney beans"
+   ],
+   "de": [
+    "Kidneybohnen"
+   ],
+   "nl": [
+    "kidneybonen"
+   ],
+   "class": "legume",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "black_beans",
+    "white_beans"
+   ]
+  },
+  "white_beans": {
+   "en": [
+    "white beans",
+    "cannellini beans",
+    "butter beans"
+   ],
+   "de": [
+    "weiße Bohnen",
+    "Cannellini-Bohnen"
+   ],
+   "nl": [
+    "witte bonen",
+    "cannellinibonen"
+   ],
+   "class": "legume",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chickpeas",
+    "kidney_beans"
+   ]
+  },
+  "chicken_breast": {
+   "en": [
+    "chicken breast",
+    "chicken breast fillet"
+   ],
+   "de": [
+    "Hähnchenbrust",
+    "Hähnchenbrustfilet",
+    "Pouletbrust"
+   ],
+   "nl": [
+    "kipfilet",
+    "kippenborst"
+   ],
+   "class": "poultry",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chicken_thigh",
+    "pork_fillet",
+    "turkey"
+   ]
+  },
+  "chicken_thigh": {
+   "en": [
+    "chicken thigh",
+    "chicken thighs"
+   ],
+   "de": [
+    "Hähnchenschenkel",
+    "Hähnchenoberschenkel"
+   ],
+   "nl": [
+    "kippendij",
+    "kippendijen"
+   ],
+   "class": "poultry",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chicken_breast",
+    "pork_fillet"
+   ]
+  },
+  "chicken_leg": {
+   "en": [
+    "chicken leg",
+    "chicken legs",
+    "chicken drumstick",
+    "chicken drumsticks"
+   ],
+   "de": [
+    "Hähnchenkeule",
+    "Hähnchenkeulen",
+    "Hähnchenunterschenkel"
+   ],
+   "nl": [
+    "kippenpoot",
+    "kippenbout",
+    "drumstick"
+   ],
+   "class": "poultry",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chicken_thigh"
+   ]
+  },
+  "chicken_pieces": {
+   "en": [
+    "chicken pieces",
+    "diced chicken",
+    "chicken strips"
+   ],
+   "de": [
+    "Hähnchenstreifen",
+    "Hähnchenwürfel",
+    "Hähnchengeschnetzeltes"
+   ],
+   "nl": [
+    "kipreepjes",
+    "kipblokjes"
+   ],
+   "class": "poultry",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chicken_breast",
+    "tofu"
+   ]
+  },
+  "turkey": {
+   "en": [
+    "turkey",
+    "turkey breast"
+   ],
+   "de": [
+    "Pute",
+    "Putenbrust",
+    "Truthahn"
+   ],
+   "nl": [
+    "kalkoen",
+    "kalkoenfilet"
+   ],
+   "class": "poultry",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chicken_breast"
+   ]
+  },
+  "beef_mince": {
+   "en": [
+    "beef mince",
+    "ground beef",
+    "minced beef"
+   ],
+   "de": [
+    "Rinderhackfleisch",
+    "Hackfleisch",
+    "Rinderhack",
+    "Faschiertes",
+    "Hackfleischzubereitung",
+    "Rinderhackfleischzubereitung"
+   ],
+   "nl": [
+    "rundergehakt",
+    "gehakt"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "pork_mince",
+    "plant_mince"
+   ]
+  },
+  "pork_mince": {
+   "en": [
+    "pork mince",
+    "ground pork"
+   ],
+   "de": [
+    "Schweinehackfleisch",
+    "Schweinehack"
+   ],
+   "nl": [
+    "varkensgehakt"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "beef_mince",
+    "plant_mince"
+   ]
+  },
+  "mixed_mince": {
+   "en": [
+    "mixed mince"
+   ],
+   "de": [
+    "gemischtes Hackfleisch",
+    "Hack gemischt",
+    "gemischte Hackfleischzubereitung"
+   ],
+   "nl": [
+    "half-om-half gehakt"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "beef_mince",
+    "pork_mince"
+   ]
+  },
+  "plant_mince": {
+   "en": [
+    "plant-based mince",
+    "vegetarian mince",
+    "vegan mince"
+   ],
+   "de": [
+    "veganes Hack",
+    "pflanzliches Hack"
+   ],
+   "nl": [
+    "vegetarisch gehakt",
+    "plantaardig gehakt"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": "soy",
+   "lookalikes": [
+    "beef_mince"
+   ]
+  },
+  "beef_steak": {
+   "en": [
+    "steak",
+    "beef steak",
+    "rump steak",
+    "sirloin"
+   ],
+   "de": [
+    "Rindersteak",
+    "Steak",
+    "Rumpsteak",
+    "Hüftsteak"
+   ],
+   "nl": [
+    "biefstuk",
+    "steak"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "pork_fillet",
+    "lamb"
+   ]
+  },
+  "beef_strips": {
+   "en": [
+    "beef strips"
+   ],
+   "de": [
+    "Rindfleischstreifen",
+    "Rindergeschnetzeltes"
+   ],
+   "nl": [
+    "runderreepjes"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "pork_strips",
+    "chicken_pieces"
+   ]
+  },
+  "pork_fillet": {
+   "en": [
+    "pork fillet",
+    "pork tenderloin",
+    "pork loin",
+    "pork steak"
+   ],
+   "de": [
+    "Schweinefilet",
+    "Schweinelende",
+    "Schweinesteak",
+    "Schweinelachssteak",
+    "Schweinelachssteaks",
+    "Schweinemedaillons"
+   ],
+   "nl": [
+    "varkenshaas",
+    "varkensfilet"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chicken_breast",
+    "beef_steak",
+    "pork_strips"
+   ]
+  },
+  "pork_strips": {
+   "en": [
+    "pork strips"
+   ],
+   "de": [
+    "Schweinegeschnetzeltes",
+    "Schweinestreifen"
+   ],
+   "nl": [
+    "varkensreepjes"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "beef_strips",
+    "chicken_pieces",
+    "pork_fillet"
+   ]
+  },
+  "bacon": {
+   "en": [
+    "bacon",
+    "bacon lardons",
+    "pancetta",
+    "streaky bacon"
+   ],
+   "de": [
+    "Speck",
+    "Bacon",
+    "Speckwürfel",
+    "Pancetta"
+   ],
+   "nl": [
+    "spek",
+    "spekjes",
+    "ontbijtspek"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "ham",
+    "chorizo"
+   ]
+  },
+  "ham": {
+   "en": [
+    "ham",
+    "prosciutto",
+    "serrano ham"
+   ],
+   "de": [
+    "Schinken",
+    "Prosciutto",
+    "Serranoschinken"
+   ],
+   "nl": [
+    "ham",
+    "rauwe ham"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "bacon"
+   ]
+  },
+  "chorizo": {
+   "en": [
+    "chorizo"
+   ],
+   "de": [
+    "Chorizo"
+   ],
+   "nl": [
+    "chorizo"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "bacon",
+    "sausage"
+   ]
+  },
+  "sausage": {
+   "en": [
+    "sausage",
+    "sausages",
+    "bratwurst"
+   ],
+   "de": [
+    "Wurst",
+    "Bratwurst",
+    "Würstchen"
+   ],
+   "nl": [
+    "worst",
+    "worstjes",
+    "braadworst"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "chorizo",
+    "meatballs"
+   ]
+  },
+  "meatballs": {
+   "en": [
+    "meatballs"
+   ],
+   "de": [
+    "Hackbällchen",
+    "Fleischbällchen"
+   ],
+   "nl": [
+    "gehaktballetjes"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "sausage",
+    "falafel"
+   ]
+  },
+  "lamb": {
+   "en": [
+    "lamb",
+    "lamb mince",
+    "lamb chops"
+   ],
+   "de": [
+    "Lamm",
+    "Lammhack",
+    "Lammkoteletts"
+   ],
+   "nl": [
+    "lam",
+    "lamsgehakt",
+    "lamskoteletjes"
+   ],
+   "class": "meat",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "beef_mince",
+    "beef_steak"
+   ]
+  },
+  "duck": {
+   "en": [
+    "duck breast",
+    "duck"
+   ],
+   "de": [
+    "Entenbrust",
+    "Ente"
+   ],
+   "nl": [
+    "eendenborst"
+   ],
+   "class": "poultry",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "beef_steak",
+    "pork_fillet"
+   ]
+  },
+  "salmon": {
+   "en": [
+    "salmon",
+    "salmon fillet",
+    "pulled salmon",
+    "hot-smoked salmon"
+   ],
+   "de": [
+    "Lachs",
+    "Lachsfilet",
+    "Stremellachs"
+   ],
+   "nl": [
+    "zalm",
+    "zalmfilet"
+   ],
+   "class": "fish",
+   "role": "protein",
+   "allergen": "fish",
+   "lookalikes": [
+    "trout",
+    "white_fish"
+   ]
+  },
+  "trout": {
+   "en": [
+    "trout"
+   ],
+   "de": [
+    "Forelle"
+   ],
+   "nl": [
+    "forel"
+   ],
+   "class": "fish",
+   "role": "protein",
+   "allergen": "fish",
+   "lookalikes": [
+    "salmon"
+   ]
+  },
+  "white_fish": {
+   "en": [
+    "white fish",
+    "cod",
+    "pollock",
+    "haddock",
+    "hake",
+    "basa",
+    "pangasius"
+   ],
+   "de": [
+    "Kabeljau",
+    "Seelachs",
+    "Weißfisch",
+    "Pangasius",
+    "Dorsch"
+   ],
+   "nl": [
+    "kabeljauw",
+    "koolvis",
+    "witvis",
+    "pangasius"
+   ],
+   "class": "fish",
+   "role": "protein",
+   "allergen": "fish",
+   "lookalikes": [
+    "salmon",
+    "chicken_breast"
+   ]
+  },
+  "tuna": {
+   "en": [
+    "tuna"
+   ],
+   "de": [
+    "Thunfisch"
+   ],
+   "nl": [
+    "tonijn"
+   ],
+   "class": "fish",
+   "role": "protein",
+   "allergen": "fish",
+   "lookalikes": [
+    "salmon"
+   ]
+  },
+  "prawns": {
+   "en": [
+    "prawns",
+    "shrimp"
+   ],
+   "de": [
+    "Garnelen",
+    "Shrimps",
+    "Crevetten"
+   ],
+   "nl": [
+    "garnalen",
+    "gambas"
+   ],
+   "class": "seafood",
+   "role": "protein",
+   "allergen": "crustaceans",
+   "lookalikes": [
+    "chicken_pieces"
+   ]
+  },
+  "tofu": {
+   "en": [
+    "tofu",
+    "smoked tofu"
+   ],
+   "de": [
+    "Tofu",
+    "Räuchertofu"
+   ],
+   "nl": [
+    "tofu"
+   ],
+   "class": "plant_protein",
+   "role": "protein",
+   "allergen": "soy",
+   "lookalikes": [
+    "halloumi",
+    "paneer",
+    "chicken_pieces"
+   ]
+  },
+  "halloumi": {
+   "en": [
+    "halloumi",
+    "grill cheese"
+   ],
+   "de": [
+    "Halloumi",
+    "Grillkäse"
+   ],
+   "nl": [
+    "halloumi",
+    "grillkaas"
+   ],
+   "class": "cheese",
+   "role": "protein",
+   "allergen": "milk",
+   "lookalikes": [
+    "tofu",
+    "paneer"
+   ]
+  },
+  "camembert": {
+   "en": [
+    "camembert",
+    "brie",
+    "baked camembert"
+   ],
+   "de": [
+    "Camembert",
+    "Ofen-Camembert",
+    "Brie"
+   ],
+   "nl": [
+    "camembert",
+    "brie"
+   ],
+   "class": "cheese",
+   "role": "protein",
+   "allergen": "milk",
+   "lookalikes": [
+    "goat_cheese",
+    "halloumi"
+   ]
+  },
+  "paneer": {
+   "en": [
+    "paneer"
+   ],
+   "de": [
+    "Paneer"
+   ],
+   "nl": [
+    "paneer"
+   ],
+   "class": "cheese",
+   "role": "protein",
+   "allergen": "milk",
+   "lookalikes": [
+    "halloumi",
+    "tofu"
+   ]
+  },
+  "falafel": {
+   "en": [
+    "falafel"
+   ],
+   "de": [
+    "Falafel"
+   ],
+   "nl": [
+    "falafel"
+   ],
+   "class": "plant_protein",
+   "role": "protein",
+   "allergen": null,
+   "lookalikes": [
+    "meatballs"
+   ]
+  },
+  "egg": {
+   "en": [
+    "egg",
+    "eggs",
+    "fried egg",
+    "boiled egg",
+    "poached egg"
+   ],
+   "de": [
+    "Ei",
+    "Eier",
+    "Spiegelei"
+   ],
+   "nl": [
+    "ei",
+    "eieren",
+    "spiegelei"
+   ],
+   "class": "egg",
+   "role": "protein",
+   "allergen": "egg",
+   "lookalikes": [
+    "mozzarella"
+   ]
+  },
+  "tempeh": {
+   "en": [
+    "tempeh"
+   ],
+   "de": [
+    "Tempeh"
+   ],
+   "nl": [
+    "tempé"
+   ],
+   "class": "plant_protein",
+   "role": "protein",
+   "allergen": "soy",
+   "lookalikes": [
+    "tofu"
+   ]
+  },
+  "rice": {
+   "en": [
+    "rice",
+    "basmati rice",
+    "jasmine rice",
+    "white rice",
+    "brown rice"
+   ],
+   "de": [
+    "Reis",
+    "Basmatireis",
+    "Jasminreis"
+   ],
+   "nl": [
+    "rijst",
+    "basmatirijst",
+    "jasmijnrijst"
+   ],
+   "class": "grain",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "couscous",
+    "quinoa",
+    "bulgur"
+   ]
+  },
+  "risotto_rice": {
+   "en": [
+    "risotto rice",
+    "arborio"
+   ],
+   "de": [
+    "Risottoreis"
+   ],
+   "nl": [
+    "risottorijst"
+   ],
+   "class": "grain",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "rice",
+    "orzo"
+   ]
+  },
+  "couscous": {
+   "en": [
+    "couscous"
+   ],
+   "de": [
+    "Couscous"
+   ],
+   "nl": [
+    "couscous"
+   ],
+   "class": "grain",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "bulgur",
+    "quinoa",
+    "rice"
+   ]
+  },
+  "bulgur": {
+   "en": [
+    "bulgur"
+   ],
+   "de": [
+    "Bulgur"
+   ],
+   "nl": [
+    "bulgur"
+   ],
+   "class": "grain",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "couscous",
+    "quinoa"
+   ]
+  },
+  "quinoa": {
+   "en": [
+    "quinoa"
+   ],
+   "de": [
+    "Quinoa"
+   ],
+   "nl": [
+    "quinoa"
+   ],
+   "class": "grain",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "couscous",
+    "bulgur"
+   ]
+  },
+  "pasta": {
+   "en": [
+    "pasta",
+    "penne",
+    "fusilli",
+    "spaghetti",
+    "linguine",
+    "rigatoni",
+    "tagliatelle",
+    "farfalle",
+    "conchiglie",
+    "macaroni",
+    "fettuccine"
+   ],
+   "de": [
+    "Pasta",
+    "Nudeln",
+    "Spaghetti",
+    "Penne",
+    "Fusilli",
+    "Tagliatelle",
+    "Fettuccine"
+   ],
+   "nl": [
+    "pasta",
+    "spaghetti",
+    "penne",
+    "fusilli"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "egg_noodles",
+    "gnocchi"
+   ]
+  },
+  "pasta_squares": {
+   "en": [
+    "pasta squares",
+    "fleckerl"
+   ],
+   "de": [
+    "Fleckerl",
+    "Nudelflecken"
+   ],
+   "nl": [
+    "pastavierkantjes"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "pasta",
+    "cabbage_pointed"
+   ]
+  },
+  "spaetzle": {
+   "en": [
+    "spätzle",
+    "spaetzle",
+    "egg spätzle"
+   ],
+   "de": [
+    "Spätzle",
+    "Eierspätzle"
+   ],
+   "nl": [
+    "spätzle"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "pasta",
+    "gnocchi"
+   ]
+  },
+  "orzo": {
+   "en": [
+    "orzo"
+   ],
+   "de": [
+    "Orzo",
+    "Kritharaki"
+   ],
+   "nl": [
+    "orzo"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "rice",
+    "risotto_rice"
+   ]
+  },
+  "egg_noodles": {
+   "en": [
+    "egg noodles",
+    "noodles",
+    "udon",
+    "ramen noodles"
+   ],
+   "de": [
+    "Eiernudeln",
+    "Mie-Nudeln",
+    "Udon-Nudeln"
+   ],
+   "nl": [
+    "eiernoedels",
+    "mie",
+    "noedels"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "rice_noodles",
+    "pasta"
+   ]
+  },
+  "rice_noodles": {
+   "en": [
+    "rice noodles",
+    "vermicelli"
+   ],
+   "de": [
+    "Reisnudeln"
+   ],
+   "nl": [
+    "rijstnoedels"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "egg_noodles"
+   ]
+  },
+  "gnocchi": {
+   "en": [
+    "gnocchi"
+   ],
+   "de": [
+    "Gnocchi"
+   ],
+   "nl": [
+    "gnocchi"
+   ],
+   "class": "pasta",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "potato",
+    "pasta"
+   ]
+  },
+  "bread_dumplings": {
+   "en": [
+    "bread dumplings",
+    "pretzel dumplings"
+   ],
+   "de": [
+    "Knödel",
+    "Semmelknödel",
+    "Brezenknödel",
+    "Bretzelknödel",
+    "Spinat-Bretzel-Knödel"
+   ],
+   "nl": [
+    "broodknoedels"
+   ],
+   "class": "bread",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "potato_dumplings",
+    "gnocchi"
+   ]
+  },
+  "potato_dumplings": {
+   "en": [
+    "potato dumplings",
+    "potato dough"
+   ],
+   "de": [
+    "Kartoffelklöße",
+    "Kartoffelknödel",
+    "Kartoffelteig",
+    "Klöße",
+    "Kloßteig"
+   ],
+   "nl": [
+    "aardappelknoedels"
+   ],
+   "class": "starch",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "bread_dumplings",
+    "gnocchi"
+   ]
+  },
+  "bread": {
+   "en": [
+    "bread",
+    "ciabatta",
+    "baguette",
+    "sourdough",
+    "toast",
+    "bun",
+    "burger bun"
+   ],
+   "de": [
+    "Brot",
+    "Ciabatta",
+    "Baguette",
+    "Brötchen",
+    "Burgerbrötchen",
+    "Ciabattabrötchen",
+    "Steinofenbaguette"
+   ],
+   "nl": [
+    "brood",
+    "ciabatta",
+    "stokbrood",
+    "broodje",
+    "hamburgerbroodje"
+   ],
+   "class": "bread",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "flatbread",
+    "tortilla"
+   ]
+  },
+  "flatbread": {
+   "en": [
+    "flatbread",
+    "naan",
+    "pita"
+   ],
+   "de": [
+    "Fladenbrot",
+    "Naan",
+    "Pita"
+   ],
+   "nl": [
+    "platbrood",
+    "naan",
+    "pitabroodje"
+   ],
+   "class": "bread",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "tortilla",
+    "bread"
+   ]
+  },
+  "tortilla": {
+   "en": [
+    "tortilla",
+    "wrap",
+    "tortilla wrap"
+   ],
+   "de": [
+    "Tortilla",
+    "Wrap",
+    "Tortilla-Wrap",
+    "Weizentortillas",
+    "Weizentortilla"
+   ],
+   "nl": [
+    "tortilla",
+    "wrap"
+   ],
+   "class": "bread",
+   "role": "starch",
+   "allergen": "gluten",
+   "lookalikes": [
+    "flatbread"
+   ]
+  },
+  "breadcrumbs": {
+   "en": [
+    "breadcrumbs",
+    "panko"
+   ],
+   "de": [
+    "Semmelbrösel",
+    "Paniermehl",
+    "Panko"
+   ],
+   "nl": [
+    "paneermeel",
+    "panko"
+   ],
+   "class": "bread",
+   "role": "garnish",
+   "allergen": "gluten",
+   "lookalikes": [
+    "crispy_onions",
+    "parmesan"
+   ]
+  },
+  "croutons": {
+   "en": [
+    "croutons"
+   ],
+   "de": [
+    "Croûtons"
+   ],
+   "nl": [
+    "croutons"
+   ],
+   "class": "bread",
+   "role": "garnish",
+   "allergen": "gluten",
+   "lookalikes": [
+    "bread"
+   ]
+  },
+  "polenta": {
+   "en": [
+    "polenta"
+   ],
+   "de": [
+    "Polenta"
+   ],
+   "nl": [
+    "polenta"
+   ],
+   "class": "grain",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "mashed_potato"
+   ]
+  },
+  "mashed_potato": {
+   "en": [
+    "mashed potato",
+    "mash"
+   ],
+   "de": [
+    "Kartoffelpüree",
+    "Kartoffelstampf"
+   ],
+   "nl": [
+    "aardappelpuree"
+   ],
+   "class": "starch",
+   "role": "starch",
+   "allergen": "milk",
+   "lookalikes": [
+    "polenta"
+   ]
+  },
+  "fries": {
+   "en": [
+    "fries",
+    "chips",
+    "wedges",
+    "potato wedges"
+   ],
+   "de": [
+    "Pommes",
+    "Kartoffelspalten",
+    "Wedges"
+   ],
+   "nl": [
+    "friet",
+    "frietjes",
+    "aardappelpartjes"
+   ],
+   "class": "starch",
+   "role": "starch",
+   "allergen": null,
+   "lookalikes": [
+    "sweet_potato",
+    "potato"
+   ]
+  },
+  "feta": {
+   "en": [
+    "feta",
+    "feta cheese",
+    "white cheese"
+   ],
+   "de": [
+    "Feta",
+    "Hirtenkäse"
+   ],
+   "nl": [
+    "feta"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "goat_cheese",
+    "mozzarella",
+    "tofu"
+   ]
+  },
+  "goat_cheese": {
+   "en": [
+    "goat's cheese",
+    "goat cheese"
+   ],
+   "de": [
+    "Ziegenkäse"
+   ],
+   "nl": [
+    "geitenkaas"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "feta",
+    "cream_cheese"
+   ]
+  },
+  "mozzarella": {
+   "en": [
+    "mozzarella",
+    "burrata"
+   ],
+   "de": [
+    "Mozzarella",
+    "Burrata"
+   ],
+   "nl": [
+    "mozzarella",
+    "burrata"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "feta",
+    "egg"
+   ]
+  },
+  "parmesan": {
+   "en": [
+    "parmesan",
+    "grana padano",
+    "hard Italian cheese",
+    "pecorino"
+   ],
+   "de": [
+    "Parmesan",
+    "Grana Padano",
+    "Hartkäse",
+    "Pecorino"
+   ],
+   "nl": [
+    "parmezaan",
+    "Parmigiano",
+    "Grana Padano"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "grated_cheese",
+    "breadcrumbs"
+   ]
+  },
+  "grated_cheese": {
+   "en": [
+    "grated cheese",
+    "cheddar",
+    "gouda",
+    "emmental",
+    "mature cheddar"
+   ],
+   "de": [
+    "geriebener Käse",
+    "Reibekäse",
+    "Cheddar",
+    "Gouda",
+    "Emmentaler",
+    "Bergkäse"
+   ],
+   "nl": [
+    "geraspte kaas",
+    "kaas",
+    "cheddar",
+    "goudse kaas"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "parmesan",
+    "sweetcorn"
+   ]
+  },
+  "raclette_cheese": {
+   "en": [
+    "raclette",
+    "raclette cheese"
+   ],
+   "de": [
+    "Raclette",
+    "Raclette-Käse",
+    "Raclettekäse"
+   ],
+   "nl": [
+    "raclettekaas"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "grated_cheese",
+    "cheese_sauce"
+   ]
+  },
+  "cream_cheese": {
+   "en": [
+    "cream cheese",
+    "soft cheese"
+   ],
+   "de": [
+    "Frischkäse"
+   ],
+   "nl": [
+    "roomkaas"
+   ],
+   "class": "cheese",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "yoghurt",
+    "sour_cream"
+   ]
+  },
+  "yoghurt": {
+   "en": [
+    "yoghurt",
+    "greek yoghurt",
+    "natural yoghurt"
+   ],
+   "de": [
+    "Joghurt",
+    "griechischer Joghurt"
+   ],
+   "nl": [
+    "yoghurt",
+    "Griekse yoghurt"
+   ],
+   "class": "dairy_sauce",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "sour_cream",
+    "creme_fraiche",
+    "mayonnaise"
+   ]
+  },
+  "plant_yoghurt": {
+   "en": [
+    "plant-based yoghurt",
+    "soy yoghurt",
+    "vegan yoghurt"
+   ],
+   "de": [
+    "Sojajoghurt",
+    "veganes cremiges Sojaprodukt",
+    "pflanzlicher Joghurt"
+   ],
+   "nl": [
+    "sojayoghurt",
+    "plantaardige yoghurt"
+   ],
+   "class": "dairy_sauce",
+   "role": "dairy",
+   "allergen": "soy",
+   "lookalikes": [
+    "yoghurt",
+    "sour_cream"
+   ]
+  },
+  "sour_cream": {
+   "en": [
+    "sour cream"
+   ],
+   "de": [
+    "Saure Sahne",
+    "Schmand",
+    "Sauerrahm"
+   ],
+   "nl": [
+    "zure room"
+   ],
+   "class": "dairy_sauce",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "yoghurt",
+    "creme_fraiche"
+   ]
+  },
+  "creme_fraiche": {
+   "en": [
+    "crème fraîche",
+    "creme fraiche"
+   ],
+   "de": [
+    "Crème fraîche",
+    "Crème fraiche"
+   ],
+   "nl": [
+    "crème fraîche"
+   ],
+   "class": "dairy_sauce",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "sour_cream",
+    "yoghurt"
+   ]
+  },
+  "cream": {
+   "en": [
+    "cream",
+    "cooking cream",
+    "double cream"
+   ],
+   "de": [
+    "Sahne",
+    "Kochsahne",
+    "Rahm",
+    "Kochrahm"
+   ],
+   "nl": [
+    "room",
+    "kookroom"
+   ],
+   "class": "dairy_sauce",
+   "role": "dairy",
+   "allergen": "milk",
+   "lookalikes": [
+    "creme_fraiche"
+   ]
+  },
+  "butter": {
+   "en": [
+    "butter"
+   ],
+   "de": [
+    "Butter"
+   ],
+   "nl": [
+    "boter",
+    "roomboter"
+   ],
+   "class": "fat",
+   "role": "pantry",
+   "allergen": "milk",
+   "lookalikes": [
+    "oil"
+   ]
+  },
+  "sesame": {
+   "en": [
+    "sesame seeds",
+    "black sesame",
+    "toasted sesame"
+   ],
+   "de": [
+    "Sesam",
+    "Sesamsamen",
+    "schwarzer Sesam"
+   ],
+   "nl": [
+    "sesamzaad",
+    "sesam"
+   ],
+   "class": "seeds",
+   "role": "garnish",
+   "allergen": "sesame",
+   "lookalikes": [
+    "nigella",
+    "sunflower_seeds"
+   ]
+  },
+  "nigella": {
+   "en": [
+    "nigella seeds",
+    "black onion seeds"
+   ],
+   "de": [
+    "Schwarzkümmel",
+    "Nigella"
+   ],
+   "nl": [
+    "nigellazaad"
+   ],
+   "class": "seeds",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "sesame"
+   ]
+  },
+  "pumpkin_seeds": {
+   "en": [
+    "pumpkin seeds",
+    "pepitas"
+   ],
+   "de": [
+    "Kürbiskerne"
+   ],
+   "nl": [
+    "pompoenpitten"
+   ],
+   "class": "seeds",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "sunflower_seeds",
+    "pine_nuts"
+   ]
+  },
+  "sunflower_seeds": {
+   "en": [
+    "sunflower seeds"
+   ],
+   "de": [
+    "Sonnenblumenkerne"
+   ],
+   "nl": [
+    "zonnebloempitten"
+   ],
+   "class": "seeds",
+   "role": "garnish",
+   "allergen": null,
+   "lookalikes": [
+    "pumpkin_seeds",
+    "pine_nuts"
+   ]
+  },
+  "pine_nuts": {
+   "en": [
+    "pine nuts"
+   ],
+   "de": [
+    "Pinienkerne"
+   ],
+   "nl": [
+    "pijnboompitten"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "nuts",
+   "lookalikes": [
+    "sunflower_seeds",
+    "cashews"
+   ]
+  },
+  "peanuts": {
+   "en": [
+    "peanuts",
+    "salted peanuts",
+    "roasted peanuts"
+   ],
+   "de": [
+    "Erdnüsse",
+    "Erdnusskerne"
+   ],
+   "nl": [
+    "pinda's",
+    "pinda"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "peanuts",
+   "lookalikes": [
+    "cashews",
+    "almonds"
+   ]
+  },
+  "cashews": {
+   "en": [
+    "cashews",
+    "cashew nuts"
+   ],
+   "de": [
+    "Cashewkerne",
+    "Cashews"
+   ],
+   "nl": [
+    "cashewnoten"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "nuts",
+   "lookalikes": [
+    "peanuts",
+    "almonds"
+   ]
+  },
+  "almonds": {
+   "en": [
+    "almonds",
+    "flaked almonds"
+   ],
+   "de": [
+    "Mandeln",
+    "Mandelblättchen"
+   ],
+   "nl": [
+    "amandelen",
+    "amandelschaafsel"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "nuts",
+   "lookalikes": [
+    "cashews",
+    "pine_nuts",
+    "hazelnuts"
+   ]
+  },
+  "walnuts": {
+   "en": [
+    "walnuts"
+   ],
+   "de": [
+    "Walnüsse",
+    "Walnusskerne"
+   ],
+   "nl": [
+    "walnoten"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "nuts",
+   "lookalikes": [
+    "pecans",
+    "almonds"
+   ]
+  },
+  "pecans": {
+   "en": [
+    "pecans"
+   ],
+   "de": [
+    "Pekannüsse"
+   ],
+   "nl": [
+    "pecannoten"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "nuts",
+   "lookalikes": [
+    "walnuts"
+   ]
+  },
+  "hazelnuts": {
+   "en": [
+    "hazelnuts"
+   ],
+   "de": [
+    "Haselnüsse"
+   ],
+   "nl": [
+    "hazelnoten"
+   ],
+   "class": "nuts",
+   "role": "garnish",
+   "allergen": "nuts",
+   "lookalikes": [
+    "almonds",
+    "peanuts"
+   ]
+  },
+  "pesto": {
+   "en": [
+    "pesto",
+    "green pesto",
+    "basil pesto"
+   ],
+   "de": [
+    "Pesto",
+    "grünes Pesto",
+    "Basilikumpesto"
+   ],
+   "nl": [
+    "pesto",
+    "groene pesto"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "nuts",
+   "lookalikes": [
+    "herb_oil",
+    "guacamole"
+   ]
+  },
+  "tomato_sauce": {
+   "en": [
+    "tomato sauce",
+    "passata",
+    "red pepper sauce",
+    "chopped tomatoes",
+    "tomato paste"
+   ],
+   "de": [
+    "Tomatensauce",
+    "passierte Tomaten",
+    "gehackte Tomaten",
+    "Tomatenmark",
+    "Paprikasoße",
+    "pikante Paprikasoße",
+    "Paprikasauce"
+   ],
+   "nl": [
+    "tomatensaus",
+    "passata",
+    "tomatenblokjes",
+    "tomatenpuree"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "red_pesto",
+    "sriracha"
+   ]
+  },
+  "red_pesto": {
+   "en": [
+    "red pesto"
+   ],
+   "de": [
+    "rotes Pesto"
+   ],
+   "nl": [
+    "rode pesto"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "nuts",
+   "lookalikes": [
+    "tomato_sauce"
+   ]
+  },
+  "mayonnaise": {
+   "en": [
+    "mayonnaise",
+    "mayo",
+    "garlic mayo",
+    "aioli"
+   ],
+   "de": [
+    "Mayonnaise",
+    "Mayo",
+    "Knoblauchmayo",
+    "Aioli"
+   ],
+   "nl": [
+    "mayonaise",
+    "knoflookmayonaise"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "egg",
+   "lookalikes": [
+    "yoghurt",
+    "sour_cream"
+   ]
+  },
+  "sriracha": {
+   "en": [
+    "sriracha",
+    "hot sauce",
+    "chilli sauce"
+   ],
+   "de": [
+    "Sriracha",
+    "Chilisauce"
+   ],
+   "nl": [
+    "sriracha",
+    "chilisaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "tomato_sauce",
+    "ketchup"
+   ]
+  },
+  "sweet_chili_sauce": {
+   "en": [
+    "sweet chilli sauce",
+    "sweet chili sauce"
+   ],
+   "de": [
+    "Sweet-Chili-Soße",
+    "Sweet Chili Soße",
+    "Sweet-Chili-Sauce",
+    "süße Chilisauce"
+   ],
+   "nl": [
+    "zoete chilisaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "sriracha",
+    "ketchup"
+   ]
+  },
+  "sambal": {
+   "en": [
+    "sambal",
+    "sambal oelek",
+    "chilli paste"
+   ],
+   "de": [
+    "Sambal",
+    "Sambal Oelek",
+    "Sambal Badjak",
+    "Chilipaste"
+   ],
+   "nl": [
+    "sambal",
+    "sambal oelek",
+    "sambal badjak"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "sriracha",
+    "harissa_paste"
+   ]
+  },
+  "harissa_paste": {
+   "en": [
+    "harissa",
+    "harissa paste"
+   ],
+   "de": [
+    "Harissa",
+    "Harissa-Paste",
+    "Harissapaste"
+   ],
+   "nl": [
+    "harissa"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "sambal",
+    "tomato_sauce"
+   ]
+  },
+  "ketchup": {
+   "en": [
+    "ketchup"
+   ],
+   "de": [
+    "Ketchup"
+   ],
+   "nl": [
+    "ketchup"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "sriracha"
+   ]
+  },
+  "soy_sauce": {
+   "en": [
+    "soy sauce",
+    "ketjap"
+   ],
+   "de": [
+    "Sojasauce",
+    "Sojasoße"
+   ],
+   "nl": [
+    "sojasaus",
+    "ketjap"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": "soy",
+   "lookalikes": [
+    "teriyaki"
+   ]
+  },
+  "worcestershire_sauce": {
+   "en": [
+    "worcestershire sauce",
+    "worcester sauce"
+   ],
+   "de": [
+    "Worcester Sauce",
+    "Worcestersauce",
+    "Worcestershiresauce"
+   ],
+   "nl": [
+    "worcestershiresaus"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": "fish",
+   "lookalikes": [
+    "soy_sauce"
+   ]
+  },
+  "miso_paste": {
+   "en": [
+    "miso paste",
+    "white miso",
+    "miso"
+   ],
+   "de": [
+    "Misopaste",
+    "weiße Misopaste",
+    "Miso"
+   ],
+   "nl": [
+    "misopasta",
+    "miso"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": "soy",
+   "lookalikes": []
+  },
+  "aromatic_paste": {
+   "en": [
+    "garlic ginger paste",
+    "garlic ginger lemongrass paste",
+    "lemongrass paste"
+   ],
+   "de": [
+    "Knoblauch-Ingwer-Zitronengras Paste",
+    "Knoblauch-Ingwer-Paste",
+    "Zitronengraspaste"
+   ],
+   "nl": [
+    "knoflook-gemberpasta"
+   ],
+   "class": "spice",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "ginger",
+    "garlic"
+   ]
+  },
+  "teriyaki": {
+   "en": [
+    "teriyaki sauce",
+    "teriyaki"
+   ],
+   "de": [
+    "Teriyakisauce"
+   ],
+   "nl": [
+    "teriyakisaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "soy",
+   "lookalikes": [
+    "soy_sauce",
+    "bbq_sauce"
+   ]
+  },
+  "hoisin_sauce": {
+   "en": [
+    "hoisin sauce",
+    "hoisin"
+   ],
+   "de": [
+    "Hoisinsoße",
+    "Hoisinsauce",
+    "Hoisin"
+   ],
+   "nl": [
+    "hoisinsaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "soy",
+   "lookalikes": [
+    "teriyaki",
+    "bbq_sauce",
+    "bulgogi_sauce"
+   ]
+  },
+  "bulgogi_sauce": {
+   "en": [
+    "bulgogi sauce"
+   ],
+   "de": [
+    "Bulgogisoße",
+    "Bulgogi Soße",
+    "Bulgogisauce"
+   ],
+   "nl": [
+    "bulgogisaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "soy",
+   "lookalikes": [
+    "teriyaki",
+    "bbq_sauce",
+    "hoisin_sauce"
+   ]
+  },
+  "bbq_sauce": {
+   "en": [
+    "bbq sauce",
+    "barbecue sauce"
+   ],
+   "de": [
+    "BBQ-Sauce",
+    "Barbecuesauce"
+   ],
+   "nl": [
+    "bbq-saus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "teriyaki",
+    "ketchup"
+   ]
+  },
+  "peanut_sauce": {
+   "en": [
+    "peanut sauce",
+    "satay sauce"
+   ],
+   "de": [
+    "Erdnusssauce",
+    "Satay-Sauce"
+   ],
+   "nl": [
+    "pindasaus",
+    "satésaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "peanuts",
+   "lookalikes": [
+    "curry_sauce"
+   ]
+  },
+  "curry_sauce": {
+   "en": [
+    "curry sauce",
+    "curry paste",
+    "coconut curry"
+   ],
+   "de": [
+    "Currysauce",
+    "Currypaste",
+    "Korma-Paste",
+    "Chana Masala Sauce"
+   ],
+   "nl": [
+    "currysaus",
+    "currypasta"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "peanut_sauce",
+    "tomato_sauce"
+   ]
+  },
+  "coconut_milk": {
+   "en": [
+    "coconut milk"
+   ],
+   "de": [
+    "Kokosmilch"
+   ],
+   "nl": [
+    "kokosmelk"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "cream"
+   ]
+  },
+  "gravy": {
+   "en": [
+    "gravy",
+    "jus",
+    "stock-based sauce"
+   ],
+   "de": [
+    "Bratensauce",
+    "Jus",
+    "Soße"
+   ],
+   "nl": [
+    "jus",
+    "saus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "bbq_sauce"
+   ]
+  },
+  "chutney": {
+   "en": [
+    "chutney",
+    "relish",
+    "onion chutney",
+    "apricot chutney",
+    "fig relish"
+   ],
+   "de": [
+    "Chutney",
+    "Relish",
+    "Zwiebel-Chutney",
+    "Aprikosenchutney",
+    "Feigenrelish"
+   ],
+   "nl": [
+    "chutney",
+    "relish"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "jam",
+    "bbq_sauce"
+   ]
+  },
+  "jam": {
+   "en": [
+    "jam",
+    "plum jam",
+    "fruit jam"
+   ],
+   "de": [
+    "Konfitüre",
+    "Marmelade",
+    "Pflaumenkonfitüre",
+    "Fruchtaufstrich"
+   ],
+   "nl": [
+    "jam",
+    "pruimenjam"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "chutney",
+    "lingonberry_jam"
+   ]
+  },
+  "dressing": {
+   "en": [
+    "dressing",
+    "salad dressing",
+    "buttermilk dressing",
+    "honey mustard dressing"
+   ],
+   "de": [
+    "Dressing",
+    "Salatdressing",
+    "Buttermilch-Zitronen-Dressing",
+    "Honig-Senf-Dressing"
+   ],
+   "nl": [
+    "dressing",
+    "slasaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "mayonnaise",
+    "yoghurt",
+    "mustard"
+   ],
+   "kitchen_made": true
+  },
+  "cheese_sauce": {
+   "en": [
+    "cheese sauce",
+    "béchamel",
+    "white sauce"
+   ],
+   "de": [
+    "Käsesauce",
+    "Béchamel",
+    "weiße Sauce"
+   ],
+   "nl": [
+    "kaassaus",
+    "bechamelsaus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "milk",
+   "lookalikes": [
+    "cream"
+   ]
+  },
+  "hummus": {
+   "en": [
+    "hummus"
+   ],
+   "de": [
+    "Hummus"
+   ],
+   "nl": [
+    "hummus"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "sesame",
+   "lookalikes": [
+    "guacamole",
+    "yoghurt",
+    "tofu_spread"
+   ]
+  },
+  "tofu_spread": {
+   "en": [
+    "tofu spread",
+    "plant-based spread"
+   ],
+   "de": [
+    "Tofu-Aufstrich",
+    "Tofuaufstrich"
+   ],
+   "nl": [
+    "tofuspread"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "soy",
+   "lookalikes": [
+    "hummus",
+    "yoghurt",
+    "cream_cheese"
+   ]
+  },
+  "guacamole": {
+   "en": [
+    "guacamole"
+   ],
+   "de": [
+    "Guacamole"
+   ],
+   "nl": [
+    "guacamole"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "pesto",
+    "hummus"
+   ]
+  },
+  "tahini": {
+   "en": [
+    "tahini",
+    "tahini sauce"
+   ],
+   "de": [
+    "Tahin",
+    "Tahini"
+   ],
+   "nl": [
+    "tahin"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": "sesame",
+   "lookalikes": [
+    "hummus",
+    "yoghurt"
+   ]
+  },
+  "herb_oil": {
+   "en": [
+    "herb oil",
+    "chimichurri",
+    "salsa verde"
+   ],
+   "de": [
+    "Kräuteröl",
+    "Chimichurri",
+    "Salsa Verde"
+   ],
+   "nl": [
+    "kruidenolie",
+    "chimichurri"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "pesto"
+   ]
+  },
+  "balsamic_glaze": {
+   "en": [
+    "balsamic glaze",
+    "balsamic cream",
+    "balsamic reduction"
+   ],
+   "de": [
+    "Balsamicocreme",
+    "Balsamico Creme",
+    "Balsamico-Creme"
+   ],
+   "nl": [
+    "balsamicocrème",
+    "balsamico-crème"
+   ],
+   "class": "sauce",
+   "role": "sauce",
+   "allergen": null,
+   "lookalikes": [
+    "soy_sauce",
+    "teriyaki"
+   ]
+  },
+  "honey": {
+   "en": [
+    "honey"
+   ],
+   "de": [
+    "Honig"
+   ],
+   "nl": [
+    "honing"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "bbq_sauce"
+   ]
+  },
+  "mustard": {
+   "en": [
+    "mustard",
+    "dijon mustard",
+    "wholegrain mustard"
+   ],
+   "de": [
+    "Senf",
+    "Dijon-Senf"
+   ],
+   "nl": [
+    "mosterd"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": "mustard",
+   "lookalikes": [
+    "mayonnaise"
+   ]
+  },
+  "vinegar": {
+   "en": [
+    "vinegar",
+    "balsamic vinegar",
+    "white wine vinegar"
+   ],
+   "de": [
+    "Essig",
+    "Balsamico",
+    "Weißweinessig",
+    "Weissweinessig",
+    "Balsamicoessig"
+   ],
+   "nl": [
+    "azijn",
+    "balsamico"
+   ],
+   "class": "sauce",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "soy_sauce"
+   ]
+  },
+  "stock": {
+   "en": [
+    "stock",
+    "broth",
+    "stock cube",
+    "stock paste"
+   ],
+   "de": [
+    "Brühe",
+    "Gemüsebrühe",
+    "Hühnerbrühe",
+    "Bouillon",
+    "Gemüsebouillonpulver",
+    "Gemüsebrühpulver"
+   ],
+   "nl": [
+    "bouillon",
+    "groentebouillon",
+    "kippenbouillon"
+   ],
+   "class": "pantry",
+   "role": "seasoning",
+   "allergen": "celery",
+   "lookalikes": []
+  },
+  "sesame_oil": {
+   "en": [
+    "sesame oil",
+    "toasted sesame oil"
+   ],
+   "de": [
+    "Sesamöl",
+    "geröstetes Sesamöl"
+   ],
+   "nl": [
+    "sesamolie"
+   ],
+   "class": "pantry",
+   "role": "seasoning",
+   "allergen": "sesame",
+   "lookalikes": [
+    "oil"
+   ]
+  },
+  "baking_powder": {
+   "en": [
+    "baking powder"
+   ],
+   "de": [
+    "Backpulver"
+   ],
+   "nl": [
+    "bakpoeder"
+   ],
+   "class": "pantry",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": []
+  },
+  "oil": {
+   "en": [
+    "oil",
+    "olive oil",
+    "vegetable oil",
+    "sunflower oil"
+   ],
+   "de": [
+    "Öl",
+    "Olivenöl",
+    "Pflanzenöl",
+    "Rapsöl"
+   ],
+   "nl": [
+    "olie",
+    "olijfolie",
+    "zonnebloemolie"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": null,
+   "lookalikes": [
+    "butter"
+   ]
+  },
+  "salt": {
+   "en": [
+    "salt"
+   ],
+   "de": [
+    "Salz"
+   ],
+   "nl": [
+    "zout"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": null,
+   "lookalikes": []
+  },
+  "black_pepper": {
+   "en": [
+    "pepper",
+    "black pepper",
+    "ground pepper"
+   ],
+   "de": [
+    "Pfeffer",
+    "schwarzer Pfeffer"
+   ],
+   "nl": [
+    "peper",
+    "zwarte peper"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": null,
+   "lookalikes": []
+  },
+  "sugar": {
+   "en": [
+    "sugar",
+    "brown sugar"
+   ],
+   "de": [
+    "Zucker",
+    "brauner Zucker"
+   ],
+   "nl": [
+    "suiker",
+    "bruine suiker"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": null,
+   "lookalikes": []
+  },
+  "water": {
+   "en": [
+    "water"
+   ],
+   "de": [
+    "Wasser"
+   ],
+   "nl": [
+    "water"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": null,
+   "lookalikes": []
+  },
+  "flour": {
+   "en": [
+    "flour",
+    "plain flour"
+   ],
+   "de": [
+    "Mehl",
+    "Weizenmehl"
+   ],
+   "nl": [
+    "bloem",
+    "meel"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": "gluten",
+   "lookalikes": []
+  },
+  "milk": {
+   "en": [
+    "milk"
+   ],
+   "de": [
+    "Milch"
+   ],
+   "nl": [
+    "melk"
+   ],
+   "class": "pantry",
+   "role": "pantry",
+   "allergen": "milk",
+   "lookalikes": []
+  },
+  "spice_mix": {
+   "en": [
+    "spice mix",
+    "seasoning",
+    "spice blend",
+    "cumin",
+    "curry powder",
+    "garam masala",
+    "ras el hanout",
+    "za'atar",
+    "italian herbs",
+    "dried herbs",
+    "cinnamon",
+    "turmeric"
+   ],
+   "de": [
+    "Gewürzmischung",
+    "Gewürz",
+    "Kreuzkümmel",
+    "Currypulver",
+    "Garam Masala",
+    "Ras el Hanout",
+    "Za'atar",
+    "italienische Kräuter",
+    "getrocknete Kräuter",
+    "Zimt",
+    "Kurkuma",
+    "Zaatar",
+    "Zatar"
+   ],
+   "nl": [
+    "kruidenmix",
+    "specerijen",
+    "komijn",
+    "kerriepoeder",
+    "garam masala",
+    "ras el hanout",
+    "za'atar",
+    "Italiaanse kruiden",
+    "kaneel",
+    "kurkuma"
+   ],
+   "class": "spice",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": []
+  },
+  "paprika_powder": {
+   "en": [
+    "paprika powder",
+    "smoked paprika"
+   ],
+   "de": [
+    "Paprikapulver",
+    "geräuchertes Paprikapulver",
+    "Paprika edelsüß"
+   ],
+   "nl": [
+    "paprikapoeder",
+    "gerookte paprikapoeder"
+   ],
+   "class": "spice",
+   "role": "seasoning",
+   "allergen": null,
+   "lookalikes": [
+    "chilli_flakes"
+   ]
+  }
+ },
+ "ambiguous_names": {
+  "Peperoni": {
+   "CH": "bell_pepper",
+   "DE": "chilli_pepper",
+   "AT": "chilli_pepper",
+   "default": "chilli_pepper"
+  },
+  "Koriander": {
+   "note": "fresh leaves = coriander (a visible herb); ground seed = spice_mix (invisible)",
+   "default": "coriander"
+  },
+  "Paprika": {
+   "note": "fresh vegetable = bell_pepper; powder = paprika_powder",
+   "default": "bell_pepper"
+  }
+ },
+ "details": {
+  "where": [
+   "on_top",
+   "mixed_in",
+   "underneath",
+   "beside",
+   "cant_tell"
+  ],
+  "vessel": [
+   "plate",
+   "bowl",
+   "side_bowl",
+   "pan",
+   "board",
+   "glass"
+  ],
+  "unclear_because": [
+   "clear",
+   "too_small",
+   "partly_hidden",
+   "blurry_or_dark",
+   "blends_in"
+  ]
+ },
+ "same_look_groups": {
+  "white_creamy_dairy": [
+   "sour_cream",
+   "creme_fraiche",
+   "yoghurt",
+   "plant_yoghurt"
+  ],
+  "cooked_cabbage": [
+   "cabbage_pointed",
+   "cabbage_white",
+   "cabbage_savoy"
+  ]
+ },
+ "field_guide": {
+  "vessels": {
+   "id": {
+    "meaning": "the vessel's label: V1, V2 and so on, in the order the steps serve food into them",
+    "examples": [
+     "V1 for the plate the dish is served on",
+     "V2 for a small bowl of dip beside it"
+    ],
+    "dont_use_for": "a food or a component",
+    "read_by": [
+     "code: every component's vessel must exist"
+    ]
+   },
+   "kind": {
+    "meaning": "what the vessel is, as a photo would show it",
+    "words": [
+     "plate",
+     "bowl",
+     "side_bowl",
+     "glass",
+     "board",
+     "pan",
+     "other"
+    ],
+    "examples": [
+     "side_bowl for a small bowl of dip next to the plate",
+     "glass for a drink served with the dish"
+    ],
+    "dont_use_for": "where a food sits inside it (that is a component's where)",
+    "read_by": [
+     "the plate search: it also searches glasses and side bowls",
+     "severity: a garnish in a glass belongs to a drink"
+    ]
+   },
+   "holds": {
+    "meaning": "what it holds at the end, in plain words",
+    "examples": [
+     "the curry over rice",
+     "the lemonade with lemon slices"
+    ],
+    "dont_use_for": "amounts",
+    "read_by": [
+     "a person (the case file)"
+    ]
+   },
+   "quote": {
+    "meaning": "the exact words of the step that serves food into it; empty if no step says so",
+    "examples": [
+     "Serve the dip in a small bowl"
+    ],
+    "dont_use_for": "a summary or a translation",
+    "read_by": [
+     "a person (the case file)"
+    ]
+   }
+  },
+  "components": {
+   "id": {
+    "meaning": "the component's label: K1, K2 and so on",
+    "examples": [
+     "K1 for the salmon fillet",
+     "K2 for the glaze on it"
+    ],
+    "dont_use_for": "a food-list ID",
+    "read_by": [
+     "code: every part's goes_to must name one"
+    ]
+   },
+   "name": {
+    "meaning": "the recipe's own name for this component if it has one (in the recipe's language), else short plain words",
+    "examples": [
+     "the recipe's name for a herb dip, as written",
+     "glazed salmon fillet"
+    ],
+    "dont_use_for": "a food-list ID",
+    "read_by": [
+     "the Linker",
+     "the case file",
+     "the flag wording"
+    ]
+   },
+   "food_id": {
+    "meaning": "the food-list ID a person would call this component in a photo; UNKNOWN:<name> if no ID fits",
+    "examples": [
+     "teriyaki for a glaze cooked from soy sauce, honey and garlic",
+     "UNKNOWN:herb crumble"
+    ],
+    "dont_use_for": "the ID of one raw ingredient that went into it (soy_sauce for a teriyaki glaze), or an invented ID",
+    "read_by": [
+     "Step 4: linking photo items to recipe foods",
+     "close-up questions",
+     "Step 7: severity"
+    ]
+   },
+   "vessel": {
+    "meaning": "the id of the vessel it sits in or on",
+    "examples": [
+     "V1",
+     "V2 for a dip served in its own bowl"
+    ],
+    "dont_use_for": "where it sits in the vessel (that is where)",
+    "read_by": [
+     "the plate search",
+     "severity"
+    ]
+   },
+   "where": {
+    "meaning": "where it sits in its vessel",
+    "words": [
+     "on_top",
+     "underneath",
+     "beside",
+     "mixed_in",
+     "in_side_bowl",
+     "in_glass",
+     "other",
+     "not_stated"
+    ],
+    "rules": [
+     "mixed_in: a food that keeps its own look inside a mix (cucumber slices in a salad)",
+     "in_side_bowl: the whole component is a dip or side in its own small bowl",
+     "in_glass: in or on a drink"
+    ],
+    "examples": [
+     "on_top for a garnish scattered over the dish",
+     "in_glass for lemon slices in a lemonade"
+    ],
+    "dont_use_for": "the vessel itself",
+    "read_by": [
+     "the plate search's wording",
+     "Step 7: severity",
+     "the edit note"
+    ]
+   },
+   "form": {
+    "meaning": "the shape it is cut into or served as, at the end",
+    "examples": [
+     "round_slices for a courgette cut across",
+     "leaves for whole herb leaves"
+    ],
+    "dont_use_for": "how it is cooked or where it sits",
+    "read_by": [
+     "the logged form check (D-053)",
+     "the edit note",
+     "the recipe version comparison"
+    ],
+    "words": [
+     "whole",
+     "halved_lengthwise",
+     "halved_across",
+     "halved",
+     "quartered",
+     "round_slices",
+     "half_moons",
+     "rings",
+     "slices",
+     "diced",
+     "chunks",
+     "strips",
+     "ribbons",
+     "shredded",
+     "grated",
+     "minced",
+     "wedges",
+     "crumbled",
+     "torn",
+     "mashed",
+     "pureed",
+     "leaves",
+     "sprigs",
+     "florets",
+     "fillet",
+     "pieces",
+     "flakes",
+     "seeds",
+     "drizzle",
+     "other",
+     "not_stated"
+    ]
+   },
+   "cooked": {
+    "meaning": "how it is prepared by the end: the cooking method, or raw",
+    "examples": [
+     "roasted for oven-cooked wedges",
+     "raw for a fresh herb sprinkled on at the end"
+    ],
+    "dont_use_for": "its colour or its place on the plate",
+    "read_by": [
+     "the logged cooked check (D-053)",
+     "the edit note"
+    ],
+    "words": [
+     "raw",
+     "blanched",
+     "wilted",
+     "softened",
+     "boiled",
+     "steamed",
+     "roasted",
+     "fried",
+     "golden_brown",
+     "charred",
+     "crispy",
+     "melted",
+     "breaded",
+     "glazed",
+     "grilled",
+     "braised",
+     "baked",
+     "pickled",
+     "other",
+     "not_stated"
+    ]
+   },
+   "arrangement": {
+    "meaning": "a way of laying it out that a step states",
+    "examples": [
+     "skin_side_up for a fish fillet",
+     "fanned_out for avocado slices"
+    ],
+    "dont_use_for": "a guess: write not_stated unless a step says it",
+    "read_by": [
+     "the logged arrangement check (D-053)"
+    ],
+    "words": [
+     "skin_side_up",
+     "skin_side_down",
+     "cut_side_down",
+     "cut_side_up",
+     "fanned_out",
+     "on_skewer",
+     "sliced_on_slant",
+     "stacked",
+     "other",
+     "not_stated"
+    ]
+   },
+   "pieces_total": {
+    "meaning": "how many countable pieces are delivered in total; 0 if it can't be counted. Code works out pieces per plate from this and the servings",
+    "examples": [
+     "2 for two chicken breasts",
+     "0 for rice"
+    ],
+    "dont_use_for": "grams, spoons or other amounts",
+    "read_by": [
+     "the recipe version comparison"
+    ]
+   },
+   "looks_like": {
+    "meaning": "one plain sentence: the FINISHED look on the plate (colour, texture, shape, place), written from the details above, BEFORE you decide visible. Put any detail that fits no word ('other') here",
+    "examples": [
+     "Dark, glossy, thick brown sauce coating the fish.",
+     "Small white dice mixed through a red tomato salsa."
+    ],
+    "dont_use_for": "how the raw food looked in the box; anything the recipe doesn't say or imply; amounts in grams",
+    "read_by": [
+     "linking photo items to recipe foods",
+     "the plate search",
+     "the recipe-first close-up",
+     "a person (the case file)"
+    ],
+    "rules": [
+     "Start with the colours a person sees, the food's own colour included even when no step names it (green-skinned courgette half-moons, not just roasted half-moons): a photo tells foods of the same shape apart by colour"
+    ]
+   },
+   "confusable_with": {
+    "meaning": "food-list IDs a photo could mistake this component for; empty if none",
+    "examples": [
+     "soy_sauce and bbq_sauce for a teriyaki glaze",
+     "coriander for chopped flat-leaf parsley"
+    ],
+    "dont_use_for": "the foods that went into it, unless one looks like the finished component",
+    "read_by": [
+     "the recipe-first close-up: an answer that names one of these is checked against this component first"
+    ]
+   },
+   "visible": {
+    "meaning": "will a person looking at the finished plate see this component? Decide it after looks_like",
+    "examples": [
+     "must_see for a fillet laid on top",
+     "may_see for a few herb flecks that may or may not show"
+    ],
+    "rules": [
+     "must_see: a person looking at the finished plate should see it. A garnish, herb, topping, dip, sauce or side that a step puts on or beside the plate is must_see",
+     "may_see: it may or may not show (a few pieces, a thin trace)",
+     "wont_see: it is served but hidden (under a lid of cheese, inside a wrap)",
+     "Sauces and pastes: a sauce that coats, pools or defines the dish is must_see; a thin trace is may_see. Describe what shows in looks_like",
+     "Pantry and optional ingredients: don't decide for them. Code sets a component made only from pantry lines, optional lines or one either-or group"
+    ],
+    "dont_use_for": "how important it is (that is main)",
+    "read_by": [
+     "Step 4: decides 'missing' and 'extra'",
+     "the watch list"
+    ],
+    "words": [
+     "must_see",
+     "may_see",
+     "wont_see"
+    ]
+   },
+   "main": {
+    "meaning": "true for every food that makes up the dish a customer sees: if it were missing from the plate, they would notice at a glance and feel they got a different dish. Decide it after visible",
+    "examples": [
+     "true for the chicken, the rice and the broccoli florets in a chicken, rice and broccoli bowl",
+     "false for a sprinkle of sesame seeds, a dollop of yoghurt, or garlic cooked into the sauce"
+    ],
+    "rules": [
+     "Ask: if this food were left off the plate, would a customer see a different dish? Yes means main",
+     "Always main: the protein (meat, fish, tofu, egg as the centre), and the base starch (pasta, rice, potatoes, bread, grains)",
+     "Also main: every vegetable or fruit that is cut into pieces you can see and makes up a real share of the plate, not just the first one. A dish can have several main vegetables",
+     "Also main: a food the dish's name is built on",
+     "Never main: garnishes and herbs scattered on top, sauces, dips and dollops, seasonings and spice mixes, small toppings, and pantry items",
+     "Never main: a food you can't see at the end (blended, dissolved, cooked away), however much of it there is. A main food is always must_see"
+    ],
+    "dont_use_for": "how sure you are that it will show (that is visible), or how much of it the box holds",
+    "read_by": [
+     "Step 7: a missing main food is high severity",
+     "a second opinion when a main food looks missing"
+    ]
+   },
+   "source": {
+    "meaning": "did a step say it? stated (a step says it), inferred (you worked it out), not_stated (nothing says it)",
+    "examples": [
+     "stated when a step says 'top with the herbs'",
+     "inferred for 'the onion probably shows in the sauce'"
+    ],
+    "dont_use_for": "how sure you feel",
+    "read_by": [
+     "Step 7: an inferred missing food is low severity",
+     "the logged checks (stated details only)"
+    ],
+    "words": [
+     "stated",
+     "inferred",
+     "not_stated"
+    ]
+   },
+   "quote": {
+    "meaning": "the exact words from a step when source is stated; empty otherwise",
+    "examples": [
+     "Scatter the herbs over the top"
+    ],
+    "dont_use_for": "a summary or a translation",
+    "read_by": [
+     "code: checks it appears word for word",
+     "the case file"
+    ]
+   }
+  },
+  "ingredients": {
+   "name_in_recipe": {
+    "meaning": "one ingredient or pantry line exactly as the recipe writes it, without the amount",
+    "examples": [
+     "Zucchini",
+     "red lentils"
+    ],
+    "dont_use_for": "a translation, an ID, or one food named inside a longer line",
+    "read_by": [
+     "code: every line has exactly one entry",
+     "the flag wording"
+    ]
+   },
+   "ingredient_id": {
+    "meaning": "the ID from the ingredient word list; UNKNOWN:<the recipe's name> if it isn't on the list",
+    "examples": [
+     "courgette",
+     "UNKNOWN:wild garlic pesto"
+    ],
+    "dont_use_for": "an invented ID, or the ID of a different food that is close",
+    "read_by": [
+     "Step 4: linking photo items to recipe foods",
+     "Step 7: severity"
+    ]
+   },
+   "alternative_group": {
+    "meaning": "empty, or a label like A1 for foods the recipe offers as either-or: two lines that replace each other share one label, and one line naming two foods as either-or gets its own label",
+    "examples": [
+     "A1 on 'parsley or chives'",
+     "empty for a herb pack whose two herbs are both used"
+    ],
+    "dont_use_for": "foods that are all used",
+    "read_by": [
+     "code: a component made only from one either-or group is may_see"
+    ]
+   },
+   "parts": {
+    "meaning": "where the ingredient ends up, one part per place; most ingredients have one part, all",
+    "examples": [
+     "all to K2",
+     "white to the salsa and green to the pancakes"
+    ],
+    "dont_use_for": "steps that don't change where it ends up",
+    "read_by": [
+     "code: works out each component's ingredients, and which raw foods show on their own"
+    ]
+   }
+  },
+  "parts": {
+   "part": {
+    "meaning": "which part: all, or a plain word for the part (white, green, half, zest, juice, slices)",
+    "examples": [
+     "all",
+     "white for the white part of a spring onion"
+    ],
+    "dont_use_for": "an amount in grams",
+    "read_by": [
+     "a person (the case file)"
+    ]
+   },
+   "goes_to": {
+    "meaning": "the id of the component this part ends up in or as; gone if it disappears (dissolved, absorbed, cooked away, not served)",
+    "examples": [
+     "K3",
+     "gone for stock the rice absorbs"
+    ],
+    "dont_use_for": "a vessel id",
+    "read_by": [
+     "code: a component's ingredients are the parts that go to it"
+    ]
+   },
+   "shows": {
+    "meaning": "true if this part stays recognisable as itself inside the component it goes to (seeds, herbs, diced or sliced vegetables); false if it blends in or disappears there (a paste, sauce, spice, cream, juice, or anything blended or dissolved), and false for a part going to gone",
+    "examples": [
+     "true for sesame seeds stirred into a dip",
+     "true for chopped parsley tossed into a topping",
+     "false for garlic paste stirred into a sauce"
+    ],
+    "dont_use_for": "how much of it there is, or whether the component itself is seen (that is the component's visible)",
+    "read_by": [
+     "code: an ingredient whose part shows is looked for inside that component, with the component's visible and place"
+    ]
+   },
+   "quote": {
+    "meaning": "the exact words of the step that sends this part there; empty if no step says so",
+    "examples": [
+     "Stir the white part into the salsa"
+    ],
+    "dont_use_for": "a summary or a translation",
+    "read_by": [
+     "a person (the case file)"
+    ]
+   }
+  }
+ }
+}
