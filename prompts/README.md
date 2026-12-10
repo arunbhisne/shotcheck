@@ -3,7 +3,8 @@
 Every instruction a model receives, one file per prompt and version: `<name>.v<N>.md`.
 
 - Only the text inside the ```` ```text ```` block is sent. Everything around it is notes for people: what the prompt sees, what it returns, and what changed from the previous version.
-- Old versions stay. The engine names the version it uses, and answers are cached per exact prompt text, so changing a prompt means a new file and a new version number.
+- One file per prompt: the version the engine uses. The number in the file name is that version; answers are cached per exact prompt text, so a change gets a new number.
+- Each file ends with **How this prompt changed**: what each earlier version did differently, and the test result that led to the change.
 - Examples inside prompts are made-up. Prompts that reach the photo model contain no food names as examples, so they can't hint at the recipe (see [ADR 0001](../docs/decisions/0001-look-before-reading-the-recipe.md)).
 
 | Prompt | Step | Sees |

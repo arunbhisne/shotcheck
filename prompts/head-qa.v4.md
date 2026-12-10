@@ -3,8 +3,6 @@
 Sees: the case request, then the brief that `start_case` returns, then tool results. Never the photo (the photo wall). Never sets severity or writes edit notes (the rules wall).
 Runs as n8n's AI Agent node (max iterations 30) with the 9 tools from `GET /tools/schema`.
 
-What changed from version 3: a ninth tool, `settle`. When a check ends unsure because its answers disagreed, the agent can ask for one more look and let the majority of all answers decide; a tie stays unsure for a person. Every settled item is shown to a person, marked as settled.
-
 Everything in the worked example is made-up.
 
 ```text
@@ -125,3 +123,12 @@ RULES
   call. Never reply with text before you have submitted: a text reply ends your
   turn, and the case then falls back to the rule-based verdicts.
 ```
+
+## How this prompt changed
+
+Each version followed a test round. Only this version is used.
+
+- **v4:** a ninth tool, `settle`. When a check ends unsure because its answers disagreed, the agent can ask for one more look and let the majority of all answers decide. A tie stays unsure for a person, and every settled item is shown to a person, marked as settled.
+- **v3:** the budget is no longer a fixed 14 tool calls and 6 close-ups. Code sizes it from the watch list, so every watched item can get at least one check (with the fixed budget, 16 of 69 test cases ran out before their last foods were checked).
+- **v2:** the agent receives each case first and starts it with `start_case`; code refuses every other tool until then. Code decides *what* gets checked (the watch list, which only grows); the agent decides *how* to check each item and what is true. The evidence rules moved into the submit tool, which says exactly what to fix, so the prompt spends its words on judgment and one worked example.
+- **v1:** triage and investigation with 7 tools. A text reply before submitting ends the case with no verdicts, so the prompt forbids it; that rule has stayed in every version.

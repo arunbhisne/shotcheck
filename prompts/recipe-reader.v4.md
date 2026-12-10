@@ -3,15 +3,6 @@
 Sees: one recipe as text, the food list and the field guide (both printed from `src/engine/data/word_lists.json`). Never sees the photo.
 Answer shape: `engine.core.map_schema()`, built from the field guide, level by level.
 
-What changed from version 3, after three test cases:
-- **Parts say whether they show.** Each part has `shows`: does it stay recognisable as itself inside the component it goes to? Sesame seeds stirred into a dip went into the dip, so missing seeds were never looked for. A part that shows is now looked for inside its component.
-- **looks_like starts with the food's own colour** (field guide, word lists w11). "Tender roasted zucchini half-moons" had no colour, and a plate search half-matched orange carrot half-moons.
-
-Version 3 moved from one row per box ingredient to the finished plate:
-- **Vessels:** what the food is served in or on (plate, side bowl, glass).
-- **Components:** what a person sees, one each: a fillet, the rice, a glaze, a salsa. A made sauce is one component with its own food ID.
-- **Ingredients:** one entry per recipe line, with **parts** saying where each part goes (a component, or gone). A component's ingredients are worked out by code from the parts, never written twice.
-
 Code checks after the call (`map_errors`, then `check_map` and `rows_from_map`):
 - Errors, each sent back for one retry: every ingredient and pantry line has exactly one entry; every part goes to a real component or "gone"; every component has at least one part going to it; every component's vessel exists.
 - Fixes, noted for a person: a quote not found word for word drops to "inferred"; a component made only from pantry lines is "not_delivered"; one made only from optional lines or one either-or group is "may_see"; a food named inside a line ("mayonnaise with black sesame") gets an allowed row; unknown IDs become `UNKNOWN:`; a component in a glass is never "in a side bowl".
@@ -89,3 +80,12 @@ ALSO
 
 Answer with JSON only, in the given schema. No other text.
 ```
+
+## How this prompt changed
+
+Each version followed a test round. Only this version is used.
+
+- **v4:** each part says whether it `shows`, that is, stays recognisable inside the component it goes into. Seeds stirred into a dip went into the dip, so missing seeds were never looked for; a part that shows is now looked for inside its component. `looks_like` also starts with the food's own colour, after a plate search half-matched a vegetable with no colour against a different one.
+- **v3:** from one row per box ingredient to a map of the finished plate: **vessels** (plate, side bowl, glass), **components** (what a person sees: a fillet, the rice, a glaze; a made sauce is one component), and **ingredients**, one per recipe line, with **parts** saying where each part goes. Version 2 filed a sauce under one of its ingredients and kept a blended ingredient "must see".
+- **v2:** seven details no step read were dropped. A plain `looks_like` sentence comes just before `visible`, so the model traces each ingredient's journey before deciding whether it will be seen ("describe first, decide last"). Each field's meaning lives once, in the field guide.
+- **v1:** one row per delivered ingredient, with quotes checked word for word against the recipe.

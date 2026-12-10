@@ -3,18 +3,6 @@
 Sees: the photo only, plus the list of visual families. Never the recipe, the dish name, the file name or the ingredient list (the recipe wall). Code sends only the cleaned photo with a neutral name.
 Answer shape: `engine.core.look_schema()`. Code then numbers the vessels and items, drops a vessel number that doesn't exist, works out "in a side bowl" from the vessel, and sets aside anything in a glass (`engine.core.parse_look`).
 
-What changed from version 2: the name field gives no food as an example. Version 2 said
-("radish", "cucumber"), and both are in the 52 real recipes of the test set, so the recipe-wall test failed.
-With a real test set almost any food example collides sooner or later, so the field now explains what a plain
-name is without naming one. Nothing else changed.
-
-What changed from version 1 to version 2:
-- **Describe first, name last.** The answer form's order is the order of looking: where it is, what it looks like, its family, why it may be unclear, then a plain name and up to 2 other names it could be. Gemini writes the fields in that order, so the model looks before it names, even with low thinking.
-- **No ingredient IDs and no ingredient list.** Linking names to the recipe is the next step's job (the text Matcher). This also removes about 2,300 tokens of input.
-- **Vessels** (plate, bowl, side bowl, pan, board, glass), each with a number and a box. Each item names its vessel, so "in a side bowl" has one source.
-- **One description** in a fixed order replaces the detail word lists that nothing read.
-- **Why an item is unclear** is recorded for each item. Nothing acts on it yet.
-
 Every example below is made-up, and a test checks the whole prompt against the test-set recipes, so no example can hint at an answer. No example names a food.
 
 ```text
@@ -56,3 +44,11 @@ ALSO
 Describe only what the photo shows. Don't guess hidden ingredients. Answer with
 JSON only, in the given schema.
 ```
+
+## How this prompt changed
+
+Each version followed a test round. Only this version is used.
+
+- **v3:** the name field gives no food as an example. Two examples in version 2 happened to be foods in the test recipes, so the recipe-wall test failed; with a real test set almost any food example collides, so the field explains what a plain name is without naming one.
+- **v2:** describe first, name last: the answer's field order is the order of looking (where, what it looks like, family, why it may be unclear, then a name and up to two alternatives). No ingredient IDs or list: linking names to the recipe became the Linker's job, which also cut about 2,300 input tokens. Vessels (plate, bowl, side bowl, glass) each get a number and a box, so "in a side bowl" has one source.
+- **v1:** each item named an ingredient ID and visual family from the shared word lists.
