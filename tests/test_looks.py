@@ -1,8 +1,9 @@
 """The look check: cut, count, colour, cooked state and skin side. Every recipe and photo here is made-up."""
 
+from test_investigation import FakeVision, item, make_inv, row
+
 from engine.core import word_lists
 from engine.looks import add_recipe_facts, look_checks, look_flags, read_look, run_look_check, skin_side
-from tests.test_investigation import FakeVision, item, make_inv, row
 
 WL = word_lists()
 
