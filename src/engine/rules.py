@@ -20,10 +20,6 @@ per blind-look item.
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-from typing import Any
-
 from .core import _norm, seen_inside, sheet_row, word_lists
 from .questions import WatchItem, sheet_diff
 
@@ -312,8 +308,3 @@ def write_case_file(case: dict, watch: list[WatchItem], evidence: list[dict], ve
         else:
             lines.append(f"- **{f['flag_id']} {f['severity']}** ({f['kind']}, {f['ingredient']}): {f['severity_reason']}. Edit note: \"{f['edit_note']}\"")
     return "\n".join(lines) + "\n"
-
-
-def save_json(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1))

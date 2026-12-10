@@ -9,19 +9,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
-
-import re
 
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
-from .config import REPO_DIR, Settings, load_settings
+from .config import HEAD_QA_LOCATION, REPO_DIR, Settings, load_settings
 from .core import CaseStore, TestSet, recipe_text, word_lists
-from .live import RUN as LIVE_RUN, LiveChecks, LiveError, decode_image, read_pasted_recipe, recipe_file_text
+from .live import RUN as LIVE_RUN
+from .live import LiveChecks, LiveError, decode_image, read_pasted_recipe, recipe_file_text
 from .trace import flag_crop
 
 WEB_DIR = REPO_DIR / "web"
@@ -244,7 +243,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             recipe = website_recipe(case["target_version"])
             case_file = store.load(cid, "case_file.md", "")
             for key, m in merged.items():
-                crop = flag_crop(lambda rel: store.load(cid, rel), m["path"], m["flag"])
+                crop = flag_crop(lambda rel, cid=cid: store.load(cid, rel), m["path"], m["flag"])
                 citation, mentions = cite(m["flag"], sheet.get("rows", []), recipe)
                 items.append({"case_id": cid, "photo": case["photo"], "target_version": case["target_version"],
                               "key": key, "chosen": m["path"], "raised_by": m["raised_by"], "flag": m["flag"],
@@ -284,7 +283,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
                 key = (case["photo"], case["target_version"], f["flag_key"])
                 if key in rejected:
                     continue
-                crop = flag_crop(lambda rel: store.load(cid, rel), chosen, f)
+                crop = flag_crop(lambda rel, cid=cid: store.load(cid, rel), chosen, f)
                 items.append({"case_id": cid, "photo": case["photo"], "target_version": case["target_version"],
                               "chosen": chosen, "flag": f, "crop": crop, "case_file": case_file, "grey": f["status"] == "note",
                               "notes": [g["sentence"] for g in grey if g is not f],
@@ -341,7 +340,6 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
 
     # ------------------------------------------------------------ the engine for n8n
 
-    from . import fixed_path as fp
     from . import head_qa_tools as hq
     from .llm import BudgetStop, CouldntCheck
 
@@ -421,37 +419,37 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             return guarded(lambda: hq.HeadQASession(llm, st, cid, submit_mode=(body or {}).pop("mode", None), ts=ts_for(run)).call(tool, body or {}))
 
     @app.post("/runs/{run}/cases/{cid}/investigate_fixed")
-    def c7(run: str, cid: str):
+    def investigate_with_rules(run: str, cid: str):
         st = store_for(run)
         case_for(run, cid)
         return guarded(lambda: hq.investigate_fixed_case(llm, st, cid, ts_for(run)))
 
     @app.post("/runs/{run}/cases/{cid}/choose")
-    def c8(run: str, cid: str):
+    def choose_verdicts(run: str, cid: str):
         st = store_for(run)
         return guarded(lambda: hq.choose(st, cid))
 
     @app.post("/runs/{run}/cases/{cid}/severity")
-    def c9(run: str, cid: str):
+    def set_severity(run: str, cid: str):
         st = store_for(run)
         return guarded(lambda: hq.severity_both(st, cid))
 
     @app.post("/runs/{run}/cases/{cid}/case_file")
-    def c10(run: str, cid: str, body: dict = Body(default={})):
+    def write_case_file(run: str, cid: str, body: dict = Body(default={})):
         st = store_for(run)
         return guarded(lambda: hq.write_final_case_file(llm, st, cid, (body or {}).get("intermediate_steps")))
 
     @app.post("/runs/{run}/cases/{cid}/couldnt_check")
-    def cerr(run: str, cid: str, body: dict = Body(default={})):
+    def mark_couldnt_check(run: str, cid: str, body: dict = Body(default={})):
         st = store_for(run)
         return hq.mark_couldnt_check(st, cid, str((body or {}).get("why", "a core step failed in the workflow")))
 
     @app.post("/runs/{run}/cases/{cid}/finish_fallback")
-    def p5(run: str, cid: str, body: dict = Body(default={})):
+    def finish_with_rules(run: str, cid: str, body: dict = Body(default={})):
         st = store_for(run)
         return guarded(lambda: hq.finish_fallback(llm, st, cid, str((body or {}).get("why", "")), ts_for(run)))
 
-    # ------------------------------------------------------------ try it: live checks
+    # ------------------------------------------------------------ New check: live checks
 
     def live_error(e: Exception):
         if isinstance(e, LiveError):
@@ -546,9 +544,6 @@ def app_factory() -> FastAPI:  # for `uvicorn engine.api:app_factory --factory`
 
 # ---------------------------------------------------------------- the n8n workflows, generated from the tool schema
 
-import re as _re  # noqa: E402
-
-from .config import HEAD_QA_LOCATION  # noqa: E402
 
 CHILD_ID = "prcCheckOneCase1"
 PARENT_ID = "prcPhotoCheck001"
@@ -611,7 +606,7 @@ HEAD_QA_RETRY = {"retryOnFail": True, "maxTries": 5, "waitBetweenTries": 5000}
 
 def child_workflow(s: Settings) -> dict:
     """The Head QA receives the case request first and starts the standard steps itself
-    with start_case. If it errors or never submits, the fixed path starts the case itself."""
+    with start_case. If it errors or never submits, the rules path starts the case itself."""
     from .head_qa_tools import PROMPT_VERSION, TOOL_SCHEMAS
     from .llm import load_prompt
 
@@ -628,7 +623,7 @@ def child_workflow(s: Settings) -> dict:
          "position": [380, 560],
          "parameters": {"projectId": {"__rl": True, "mode": "id", "value": s.project}, "modelName": s.model_head_qa,
                         "location": HEAD_QA_LOCATION, "options": {}}},
-        _http("Fixed path", _case_url(s, "investigate_fixed"), 860, 300, on_error=False),
+        _http("Rules path", _case_url(s, "investigate_fixed"), 860, 300, on_error=False),
         _http("Chooser", _case_url(s, "choose"), 1080, 300, on_error=False),
         _http("Rule Keeper", _case_url(s, "severity"), 1300, 300, on_error=False),
         _http("Case file", _case_url(s, "case_file"), 1520, 300,
@@ -640,7 +635,7 @@ def child_workflow(s: Settings) -> dict:
         nodes.append(tool_node(s, t, 420 + i * 150, 760))
     main = lambda a, b: {a: {"main": [[{"node": b, "type": "main", "index": 0}]]}}
     conn: dict = {}
-    chain = ["Start", "Case request", "Head QA", "Fixed path", "Chooser", "Rule Keeper", "Case file"]
+    chain = ["Start", "Case request", "Head QA", "Rules path", "Chooser", "Rule Keeper", "Case file"]
     for a, b in zip(chain, chain[1:]):
         conn.update(main(a, b))
     conn["Case request"]["main"].append([{"node": "Couldn't check", "type": "main", "index": 0}])  # the error output
@@ -727,7 +722,7 @@ def live_workflow(s: Settings) -> dict:
             "settings": {"executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "all"}, "active": False}
 
 
-_FROM_AI = _re.compile(r"\$fromAI\('([^']+)',\s*'([^']*)'")
+_FROM_AI = re.compile(r"\$fromAI\('([^']+)',\s*'([^']*)'")
 
 
 def check_workflow(wf: dict, s: Settings) -> list[str]:

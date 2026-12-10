@@ -26,14 +26,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .config import HEAD_QA_LOCATION, LOCATION_PRICE_FACTOR, PROMPTS_DIR
-from .trace import on_manager
+from .config import HEAD_QA_LOCATION, LOCATION_PRICE_FACTOR
 from .core import CaseStore, TestSet, word_lists
+from .fixed_path import core_steps, finish_fixed, load_core, previous_sheet, with_look_flags
 from .investigate import CaseContext, Investigation
-from .llm import LLM, load_prompt
-from .questions import (
-    VERDICTS, WatchItem, add_focus, check_verdicts, sheet_diff, verdict_from_evidence,
-)
+from .llm import LLM, BudgetStop, CouldntCheck, load_prompt
+from .looks import look_notes
+from .questions import WatchItem, add_focus, check_verdicts, sheet_diff, verdict_from_evidence
+from .rules import link_notes, rule_keeper, write_case_file
+from .trace import on_manager
 
 BUDGET = {"tool_calls": 14, "zoom_units": 6, "second_opinions": 2, "settles": 4, "seconds": 420}  # the floor; 420 s since a full test run showed 240 s was too short
 BUDGET_CAP = {"tool_calls": 32, "zoom_units": 16, "settles": 10}
@@ -286,7 +287,6 @@ class HeadQASession:
 
     def _count_turn(self, args: dict, result: dict) -> None:
         """Each tool call is one agent turn, which re-sends the whole conversation so far."""
-        a = self.st["agent"]
         turn_in = self.st.get("brief_chars", 0) + self.st["transcript_chars"]
         turn_out = len(json.dumps(args))
         self.st["transcript_chars"] += turn_out + len(json.dumps(result))
@@ -556,12 +556,6 @@ class HeadQASession:
 
 # ---------------------------------------------------------------- after the agent
 
-from .fixed_path import core_steps, finish_fixed, load_core, previous_sheet  # noqa: E402
-from .llm import BudgetStop, CouldntCheck  # noqa: E402
-from .fixed_path import with_look_flags  # noqa: E402
-from .looks import look_notes  # noqa: E402
-from .rules import link_notes, rule_keeper, write_case_file  # noqa: E402
-
 
 def head_qa_status(store: CaseStore, case_id: str) -> tuple[str, str]:
     """('accepted', '') or ('failed', why)."""
@@ -579,7 +573,7 @@ def head_qa_status(store: CaseStore, case_id: str) -> tuple[str, str]:
 
 
 def ensure_core(llm: LLM, store: CaseStore, case_id: str, ts: TestSet | None) -> dict:
-    """The standard steps' results; if the Head QA never started the case, the fixed path starts
+    """The standard steps' results; if the Head QA never started the case, the rules path starts
     it itself, from the same answer cache. Raises CouldntCheck if a step fails."""
     try:
         return load_core(store, case_id)
@@ -590,20 +584,20 @@ def ensure_core(llm: LLM, store: CaseStore, case_id: str, ts: TestSet | None) ->
 
 
 def investigate_fixed_case(llm: LLM, store: CaseStore, case_id: str, ts: TestSet | None = None) -> dict:
-    """C7: the Fixed-path Investigator, after the Head QA, sharing the answer cache."""
+    """The rules path, run after the Head QA, sharing its answer cache."""
     core = ensure_core(llm, store, case_id, ts)
     res = finish_fixed(llm, core["case"], core, store)
     return {"verdicts": res["verdicts"], "flags": len(res["flags"])}
 
 
 def choose(store: CaseStore, case_id: str) -> dict:
-    """C8: the Head QA's verdicts if accepted, else the fixed path's, labelled."""
+    """The Head QA's verdicts if accepted, else the rules path's, labelled."""
     status, why = head_qa_status(store, case_id)
     if status == "accepted":
         out = {"chosen": "head_qa", "why": "the Head QA's verdicts were accepted by the verdict check"}
     else:
         if store.load(case_id, "verdicts.fixed.json") is None:
-            raise CouldntCheck("no fixed-path verdicts to fall back on")
+            raise CouldntCheck("no rules-path verdicts to fall back on")
         out = {"chosen": "fixed", "why": f"Head QA failed: {why}; rule-based verdicts used"}
     store.save(case_id, "choice.json", out)
     return out
@@ -641,7 +635,7 @@ def head_qa_record(store: CaseStore, case_id: str) -> tuple[list[dict], list[dic
 
 
 def severity_both(store: CaseStore, case_id: str) -> dict:
-    """C9: the Rule Keeper on both verdict sets (the fixed set is written by C7)."""
+    """The Rule Keeper on both verdict sets (the rules path writes its own when it runs)."""
     core = load_core(store, case_id)
     case = core["case"]
     out = {"fixed": len(store.load(case_id, "flags.fixed.json", []) or [])}
@@ -700,7 +694,7 @@ def write_final_case_file(llm: LLM, store: CaseStore, case_id: str, intermediate
         totals = {"cost_usd": core["core_totals"]["cost_usd"] + t.get("fixed", {}).get("cost_usd", 0) + t.get("looks", {}).get("cost_usd", 0),
                   "seconds": core["core_totals"]["seconds"] + t.get("fixed", {}).get("seconds", 0) + t.get("looks", {}).get("seconds", 0),
                   "calls": t.get("fixed", {}).get("calls", 0), "cache_hits": t.get("fixed", {}).get("cache_hits", 0)}
-    md = write_case_file(case, watch, evidence, verdicts, flags, "the Head QA" if chosen == "head_qa" else "rules (fixed path)",
+    md = write_case_file(case, watch, evidence, verdicts, flags, "the Head QA" if chosen == "head_qa" else "the rules path",
                          totals, tool_log=tool_log, notes=notes)
     store.save(case_id, "case_file.md", md)
     real = [f for f in flags if f["status"] == "flag"]
@@ -719,7 +713,7 @@ def mark_couldnt_check(store: CaseStore, case_id: str, why: str) -> dict:
 
 
 def finish_fallback(llm: LLM, store: CaseStore, case_id: str, why: str = "", ts: TestSet | None = None) -> dict:
-    """The child workflow failed or timed out. Finish the case with the fixed path, starting
+    """The child workflow failed or timed out. Finish the case with the rules path, starting
     the case itself if the Head QA never did, or mark it "couldn't check" if a standard
     step fails."""
     if llm.budget.spent() >= llm.budget.limit:

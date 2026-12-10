@@ -3,15 +3,11 @@
 Every recipe and photo here is made-up (07-public-repo.md, "Before every commit").
 """
 
-import json
 
 import pytest
 from PIL import Image as PILImage
 
-from engine.core import (
-    box_to_pixels, intersection, is_allowed, parse_paperwork,
-    prepare_photo, recipe_text, valid_box, word_lists,
-)
+from engine.core import box_to_pixels, intersection, is_allowed, parse_paperwork, prepare_photo, recipe_text, valid_box, word_lists
 
 WL = word_lists()
 

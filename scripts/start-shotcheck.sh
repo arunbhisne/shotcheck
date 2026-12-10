@@ -2,7 +2,7 @@
 # Start ShotCheck on this computer: the engine (the pages and the checks) and n8n (the AI manager).
 # It opens the New check page in your browser. Close this window, or press Ctrl+C, to stop both.
 #
-# First time on a new computer: see "Run it yourself" in the README (the .env file, and the n8n workflows).
+# First time on a new computer: see "Run it" in the README (the .env file, and the n8n workflows).
 
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

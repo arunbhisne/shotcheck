@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import io
 import json
 import re
 import unicodedata
@@ -23,11 +22,10 @@ from PIL import Image as PILImage
 from PIL import ImageOps
 
 from .config import DATA_DIR
-from .trace import on_saved
 from .llm import LLM, CouldntCheck, Image, Request, load_prompt
+from .trace import on_saved
 
 ALLOWED_VISIBLE = ("must_see", "may_see", "wont_see", "not_delivered")
-NOT_ALLOWED_VISIBLE = ("must_not_see",)
 
 # ---------------------------------------------------------------- word lists
 
@@ -579,10 +577,6 @@ def sheet_from_result(res, recipe: dict) -> dict:
                      "cost_usd": res.cost_usd, "seconds": res.seconds, "cache_hit": res.cache_hit, "call_id": res.call_id}
     return sheet
 
-
-def read_recipe(llm: LLM, recipe: dict, raw_dir: Path | None = None, model: str | None = None, thinking: str | None = None) -> dict:
-    """Step 1. One AI call per recipe version (cached by input), then code checks."""
-    return sheet_from_result(llm.generate(recipe_request(llm, recipe, raw_dir, model, thinking)), recipe)
 
 
 # ---------------------------------------------------------------- Step 3: Photo Looker

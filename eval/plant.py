@@ -31,8 +31,9 @@ from PIL import Image as PILImage
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from engine.core import CaseStore, TestSet, prepare_photo, word_lists  # noqa: E402
 from inbox import slug  # noqa: E402
+
+from engine.core import CaseStore, TestSet, prepare_photo, word_lists  # noqa: E402
 
 # ---------------------------------------------------------------- recipe edits (a copy, never the real file)
 
@@ -290,8 +291,9 @@ def report(rows: list[dict], run: str, path: str) -> str:
 
 def translate_copies(s) -> None:
     """An English copy of each planted recipe for the answer page (cached; the AI steps never read it)."""
-    from engine.llm import LLM
     from inbox import translate_request
+
+    from engine.llm import LLM
 
     llm = LLM(s)
     files = [p for p in sorted((s.test_set_dir / "recipes").glob("*-r[0-9]*.json"))]

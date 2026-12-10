@@ -90,7 +90,7 @@
   },
   {
    "id": "n-fixed-path",
-   "name": "Fixed path",
+   "name": "Rules path",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.5,
    "position": [
@@ -519,14 +519,14 @@
    "main": [
     [
      {
-      "node": "Fixed path",
+      "node": "Rules path",
       "type": "main",
       "index": 0
      }
     ]
    ]
   },
-  "Fixed path": {
+  "Rules path": {
    "main": [
     [
      {

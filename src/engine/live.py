@@ -1,4 +1,4 @@
-"""Try it: one person's recipe and dish photo, checked on request, with the progress shown live.
+"""New check: one person's recipe and dish photo, checked on request, with the progress shown live.
 
 A live check is a normal case in its own small test set (SHOTCHECK_PRIVATE_DIR/live: cases.json, recipes/,
 photos/) and its own run ("live"), so every step, the trace and the review data work unchanged.
@@ -13,7 +13,6 @@ webhook; if n8n doesn't answer, the rules path checks the photo here, and the re
 from __future__ import annotations
 
 import base64
-import io
 import json
 import os
 import queue
@@ -110,6 +109,7 @@ def recipe_file_text(name: str, data: bytes) -> str:
     low = (name or "").lower()
     if low.endswith(".pdf") or data[:5] == b"%PDF-":
         import io
+
         from pypdf import PdfReader
         try:
             reader = PdfReader(io.BytesIO(data))
@@ -120,7 +120,8 @@ def recipe_file_text(name: str, data: bytes) -> str:
             raise LiveError("This PDF has no text in it, only a picture of the page (a scan). Paste the recipe text instead.")
         return text
     if low.endswith(".docx") or data[:2] == b"PK":
-        import io, zipfile
+        import io
+        import zipfile
         try:
             xml = zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode("utf-8", "replace")
         except Exception:

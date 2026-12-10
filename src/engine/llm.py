@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import threading
 import time
@@ -26,10 +27,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from .config import FALLBACK_CHAIN, LOCATION_PRICE_FACTOR, PROMPTS_DIR, RESERVE_PER_CALL_USD, Settings
 from .trace import on_ai_call
-from .config import FALLBACK_CHAIN, FALLBACK_LOCATION, LOCATION_PRICE_FACTOR, PROMPTS_DIR, RESERVE_PER_CALL_USD, Settings
-
-import os
 
 # 4 by default; while Google's shared capacity answers 429, set SHOTCHECK_MAX_CONCURRENT=1 in .env
 MAX_CONCURRENT_CALLS = int(os.environ.get("SHOTCHECK_MAX_CONCURRENT", "4"))
@@ -93,7 +92,7 @@ class Result:
     call_id: str
     purpose: str
     model: str
-    prompt: str  # "photo-looker.v1"
+    prompt: str  # "photo-looker.v3"
     text: str
     parsed: Any
     usage: dict
@@ -481,11 +480,6 @@ class LLM:
                 raise r
         return out
 
-
-def image_from_path(path: Path, resolution: str = "high", label: str = "") -> Image:
-    suffix = path.suffix.lower()
-    mime = {".png": "image/png", ".webp": "image/webp"}.get(suffix, "image/jpeg")
-    return Image(path.read_bytes(), mime, resolution, label)
 
 
 def b64(data: bytes) -> str:

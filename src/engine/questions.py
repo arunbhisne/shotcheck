@@ -4,7 +4,7 @@ This module is the single owner of:
 - which watched items exist and how focus items merge into candidates,
 - what a question looks like (options, their order, the region),
 - what each verdict needs as evidence (the evidence table),
-- how evidence turns into a verdict (used by the fixed path, and to check the Head QA).
+- how evidence turns into a verdict (used by the rules path, and to check the Head QA).
 """
 
 from __future__ import annotations
@@ -204,12 +204,12 @@ def _kind_in_other(r: dict, other: dict, wl: WordLists) -> bool:
 
 
 def focus_from_diff(diff: list[dict]) -> list[str]:
-    """Every ingredient whose "visible" value differs is a focus item (Head QA prompt; fixed path)."""
+    """Every ingredient whose "visible" value differs is a focus item (Head QA prompt; rules path)."""
     return [d["ingredient_id"] for d in diff if "visible" in d["differs"]]
 
 
 def focus_from_edit_note_exact(note: str | None, wl: WordLists | None = None) -> list[str]:
-    """Fixed path only: edit-note words that match an ingredient name exactly."""
+    """Rules path only: edit-note words that match an ingredient name exactly."""
     if not note:
         return []
     wl = wl or word_lists()
@@ -720,7 +720,7 @@ def conflicting(w: WatchItem, evidence: list[dict]) -> bool:
 
 
 def verdict_from_evidence(w: WatchItem, evidence: list[dict]) -> tuple[str, list[str]]:
-    """The fixed path's verdict, from the same evidence table the Head QA is checked against."""
+    """The rules path's verdict, from the same evidence table the Head QA is checked against."""
     recs = live_records(evidence, w)
     if recs and all(e.get("result") == "couldnt_check" for e in recs):
         return "couldnt_check", [e["evidence_id"] for e in recs]

@@ -6,11 +6,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
 
+from score import fmt, score, wilson  # noqa: E402
+from test_run_fixed import FakeAll, make_test_set  # noqa: E402
+
 from engine.config import Settings  # noqa: E402
 from engine.fixed_path import run_fixed  # noqa: E402
 from engine.llm import LLM  # noqa: E402
-from score import fmt, score, wilson  # noqa: E402
-from test_run_fixed import FakeAll, make_test_set  # noqa: E402
 
 
 def setup(tmp_path, answers):

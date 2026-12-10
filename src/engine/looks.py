@@ -16,8 +16,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .core import _norm, box_area, word_lists, WordLists
-from .questions import CANT, crop_box, distinct_order, letters, plate_area, seed_for, WatchItem
+from .core import WordLists, _norm, box_area, word_lists
+from .questions import CANT, crop_box, distinct_order, letters, plate_area, seed_for
 
 # the plate map's cut words that leave several pieces (a whole carrot instead of sticks breaks them)
 CUT_INTO = {"strips", "slices", "round_slices", "half_moons", "rings", "diced", "chunks", "pieces", "wedges", "quartered",

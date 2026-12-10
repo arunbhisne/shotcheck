@@ -1,4 +1,4 @@
-"""The Fixed-path Investigator: the Head QA's job, done by fixed rules.
+"""The rules path: the Head QA's job, done by fixed rules.
 
 It is the baseline the Head QA is compared with, and the fallback when the Head QA fails. Same Question
 Builder, same evidence table, same answer cache as the Head QA.
@@ -17,19 +17,34 @@ Rules:
 
 from __future__ import annotations
 
+import json
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
-from .core import word_lists
-from .investigate import Investigation
+from .core import CaseStore, TestSet, blind_look, candidates_from_links, link_items, recipe_request, sheet_from_result, word_lists
+from .investigate import CaseContext, Investigation
+from .llm import LLM, BudgetStop, CouldntCheck
+from .looks import add_recipe_facts, look_flags, look_notes, run_look_check
 from .questions import (
-    WatchItem, add_focus, box_area, focus_from_diff, focus_from_edit_note_exact, sheet_diff, verdict_from_evidence,
+    WatchItem,
+    add_focus,
+    add_special_checks,
+    box_area,
+    focus_from_diff,
+    focus_from_edit_note_exact,
+    sheet_diff,
+    verdict_from_evidence,
+    watch_list_from_candidates,
 )
+from .questions import WatchItem as _W
+from .rules import link_notes, lookalike_notes, rule_keeper, write_case_file
 
 DIFF_TRIGGERS = ("photo_moved_country", "photo_reused", "recipe_changed")
 
 
 def fixed_focus(watch: list[WatchItem], target_sheet: dict, other_sheets: dict[str, dict], trigger: str, edit_note: str | None) -> list[dict]:
-    """Add the fixed path's focus items. Returns a log of what was added or merged."""
+    """Add the rules path's focus items. Returns a log of what was added or merged."""
     log = []
     if trigger in DIFF_TRIGGERS:
         for name, other in other_sheets.items():
@@ -125,21 +140,9 @@ def _sentence(w: WatchItem, verdict: str, evidence: list[dict], ids: list[str]) 
 
 # ---------------------------------------------------------------- running cases (command line first)
 
-import copy  # noqa: E402
-import json  # noqa: E402
-import time  # noqa: E402
-from datetime import datetime, timezone  # noqa: E402
-
-from .core import CaseStore, TestSet, blind_look, candidates_from_links, link_items, recipe_request, sheet_from_result  # noqa: E402
-from .investigate import CaseContext  # noqa: E402
-from .llm import LLM, BudgetStop, CouldntCheck  # noqa: E402
-from .questions import WatchItem as _W, add_special_checks, watch_list_from_candidates  # noqa: E402
-from .looks import add_recipe_facts, look_flags, look_notes, run_look_check  # noqa: E402
-from .rules import link_notes, lookalike_notes, rule_keeper, write_case_file  # noqa: E402
-
 
 def step_prepare(ts: TestSet, case: dict, store: CaseStore) -> dict:
-    """Step 2 (C1). The photo was made neutral when the test set was built; here the case
+    """Step 2. The photo was made neutral when the test set was built; here the case
     folder gets its paperwork, the photo's location and the recipe's country."""
     cid = case["case_id"]
     paperwork = ts.paperwork(case["photo"])
@@ -153,7 +156,7 @@ def step_prepare(ts: TestSet, case: dict, store: CaseStore) -> dict:
 
 
 def step_sheets(llm: LLM, ts: TestSet, case: dict, store: CaseStore) -> dict:
-    """Step 1 (C2): a journey sheet for the target version and every comparison version.
+    """Step 1: a journey sheet for the target version and every comparison version.
 
     Recipes are read ahead of time (`python -m engine read-recipes`), so these are normally
     answer-cache hits. A version that wasn't read yet is read here, all of them at the same
@@ -176,7 +179,7 @@ def step_sheets(llm: LLM, ts: TestSet, case: dict, store: CaseStore) -> dict:
 
 
 def step_look(llm: LLM, ts: TestSet, case: dict, store: CaseStore) -> dict:
-    """Step 3 (C3): the blind look, photo only."""
+    """Step 3: the blind look, photo only."""
     cid = case["case_id"]
     look = blind_look(llm, ts.photo_path(case["photo"]), raw_dir=store.case_dir(cid) / "llm_raw")
     store.save(cid, "blind_look.json", look)
@@ -184,7 +187,7 @@ def step_look(llm: LLM, ts: TestSet, case: dict, store: CaseStore) -> dict:
 
 
 def step_link(llm: LLM, case: dict, store: CaseStore) -> dict:
-    """Step 4 (C4): the link table, the candidates and the pre-loaded watch list."""
+    """Step 4: the link table, the candidates and the pre-loaded watch list."""
     cid = case["case_id"]
     target = store.load(cid, f"sheet.{case['target_version']}.json")
     look = store.load(cid, "blind_look.json")
@@ -259,10 +262,10 @@ def with_look_flags(flags: list[dict], looks: dict | None, target: dict, path: s
     return out + notes
 
 
-def finish_fixed(llm: LLM, case: dict, core: dict, store: CaseStore, decided_by: str = "rules (fixed path)",
+def finish_fixed(llm: LLM, case: dict, core: dict, store: CaseStore, decided_by: str = "the rules path",
                  extra_notes: list[str] | None = None) -> dict:
-    """Also used as C7 (POST /investigate_fixed) after the Head QA, sharing its answer cache."""
-    """The fixed path after the core: focus items, investigation, verdicts, flags, case file."""
+    """Also called after the Head QA (POST /investigate_fixed), sharing its answer cache."""
+    """The rules path after the core: focus items, investigation, verdicts, flags, case file."""
     cid = case["case_id"]
     watch = [_W.from_dict(w.to_dict()) for w in core["watch"]]
     others = {v: s for v, s in core["sheets"].items() if v != case["target_version"]}
@@ -310,7 +313,7 @@ def run_fixed_case(llm: LLM, ts: TestSet, case: dict, store: CaseStore) -> dict:
         store.save(cid, "status.json", {"status": "couldnt_check", "why": str(e)})
         store.save(cid, "case_file.md", f"# Case {cid}\n\n**Couldn't check.** A core step failed twice: {e}\n\nA person must look at this photo. It never counts as a pass.\n")
         return {"case_id": cid, "status": "couldnt_check", "why": str(e)}
-    store.save(cid, "choice.json", {"chosen": "fixed", "why": "this run uses the fixed path alone"})
+    store.save(cid, "choice.json", {"chosen": "fixed", "why": "this run uses the rules path alone"})
     store.save(cid, "case_file.md", res["case_file"])
     out = {"case_id": cid, "status": "done", "flags": len([f for f in res["flags"] if f["status"] == "flag"]),
            "unsure": len([f for f in res["flags"] if f["status"] == "unsure"]), "watched": len(res["watch"]),

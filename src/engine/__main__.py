@@ -48,7 +48,7 @@ def cmd_run(args) -> int:
         print("Only --path fixed runs from the command line; the Head QA runs in n8n.")
         return 2
     ids = [c.strip() for c in args.cases.split(",")] if args.cases else None
-    print(f"run {args.run}: fixed path, spent so far ${llm.budget.spent():.4f} of ${s.budget_usd:.2f}")
+    print(f"run {args.run}: rules path, spent so far ${llm.budget.spent():.4f} of ${s.budget_usd:.2f}")
     summary = run_fixed(llm, ts, args.run, ids)
     done = [c for c in summary["cases"] if c["status"] == "done"]
     print(f"done {len(done)}, couldn't check {sum(1 for c in summary['cases'] if c['status'] == 'couldnt_check')}, "
@@ -72,13 +72,11 @@ def cmd_serve(args) -> int:
 
 
 def cmd_build_workflows(args) -> int:
+    import dataclasses
     import json
-    from pathlib import Path
 
     from .api import check_workflow, child_workflow, live_workflow, parent_workflow
     from .config import REPO_DIR
-
-    import dataclasses
 
     # the repo copy is public: it names a placeholder, never this machine's Google Cloud project
     s = dataclasses.replace(load_settings(), project="your-gcp-project")
@@ -205,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--model", default=None)
     sp.add_argument("--nonce", default="1", help="change it to skip the cache")
     sp.set_defaults(fn=cmd_smoke)
-    rp = sub.add_parser("run", help="run test cases through the check (fixed path) and save every result")
+    rp = sub.add_parser("run", help="run test cases through the check (rules path) and save every result")
     rp.add_argument("--path", default="fixed", choices=["fixed"])
     rp.add_argument("--run", required=True, help="run ID, e.g. run-1")
     rp.add_argument("--cases", default=None, help="comma-separated case IDs (default: all)")

@@ -8,9 +8,7 @@ from pathlib import Path
 from PIL import Image as PILImage
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
-from inbox import (  # noqa: E402
-    _words, check_card, found_in_order, import_inbox, parse_amount, parse_md, split_origin, table_rows, trigger_for,
-)
+from inbox import _words, check_card, found_in_order, import_inbox, parse_amount, parse_md, split_origin, table_rows, trigger_for  # noqa: E402
 
 from engine.config import Settings  # noqa: E402
 from engine.llm import LLM  # noqa: E402

@@ -2,10 +2,11 @@
 the AI answers it stands on. Every recipe and photo here is made-up."""
 import json
 
+from test_head_qa_tools import setup
+from test_run_fixed import FakeAll, make_test_set, run_fixed, settings
+
 from engine.llm import LLM
 from engine.trace import explain, run_index, timeline
-from test_run_fixed import FakeAll, make_test_set, run_fixed, settings
-from test_head_qa_tools import R, setup
 
 
 def test_a_case_leaves_one_timeline_with_every_step_in_order(tmp_path):

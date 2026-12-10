@@ -5,22 +5,33 @@ Every recipe, photo and answer here is made-up.
 
 import json
 import re
-from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image as PILImage
 
 from engine.config import Settings
-from types import SimpleNamespace
-
 from engine.core import candidates_from_links, link_items, recipe_foods, seen_foods, word_lists
 from engine.fixed_path import fixed_focus, investigate_fixed
 from engine.investigate import CaseContext, Investigation
 from engine.llm import LLM, Image
 from engine.questions import (
-    CANT, NONE, WatchItem, add_focus, check_verdicts, extra_options, focus_from_edit_note_exact, hunt_tiles,
-    identity_ask, intersection, is_own_box, plate_area, read_zoom, seed_for, sheet_diff, target_options,
-    verdict_from_evidence, watch_list_from_candidates,
+    CANT,
+    NONE,
+    WatchItem,
+    add_focus,
+    check_verdicts,
+    extra_options,
+    focus_from_edit_note_exact,
+    hunt_tiles,
+    identity_ask,
+    is_own_box,
+    plate_area,
+    read_zoom,
+    sheet_diff,
+    target_options,
+    verdict_from_evidence,
+    watch_list_from_candidates,
 )
 from engine.rules import extra_severity, missing_severity, rule_keeper, write_case_file
 

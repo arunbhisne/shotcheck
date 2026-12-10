@@ -1,5 +1,7 @@
 # ShotCheck
 
+[![tests](https://github.com/arunbhisne/shotcheck/actions/workflows/tests.yml/badge.svg)](https://github.com/arunbhisne/shotcheck/actions/workflows/tests.yml)
+
 Checks a dish photo against its recipe, and flags food that is **extra** (on the plate but not in the recipe) or **missing** (in the recipe but not on the plate).
 
 Meal-kit companies photograph thousands of dishes. Recipes change after the shoot: a garnish is dropped, a side is swapped, a photo is reused for another country's version. The photo then promises food the box doesn't contain. ShotCheck finds those photos before customers do.
@@ -40,7 +42,7 @@ More detail: [docs/how-it-works.md](docs/how-it-works.md) · design decisions: [
 
 | | |
 |---|---|
-| Automated tests | 269, no AI calls, about 20 s |
+| Automated tests | 274, no AI calls, about 20 s, run on every push |
 | One fresh check, end to end | 13 to 16 minutes, $0.33 to $0.36 (two measured checks, nothing cached) |
 
 The accuracy evaluation ran on a private set of real menu photos and is not published here. How it was measured is in [docs/evaluation.md](docs/evaluation.md).
@@ -54,6 +56,7 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 cp .env.example .env          # fill in your project, sign-in file and data folder
 .venv/bin/python -m pytest -q # no AI calls
+.venv/bin/ruff check src eval tests
 .venv/bin/python -m engine smoke   # one tiny Gemini call: checks sign-in, model and cost
 ```
 

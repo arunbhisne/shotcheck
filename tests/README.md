@@ -4,7 +4,7 @@
 .venv/bin/python -m pytest -q
 ```
 
-About 270 tests, about 20 seconds. **No test calls a model or the network.** AI answers come from fake transports that return fixed JSON, so every test is free and repeatable.
+About 270 tests, about 20 seconds, run on GitHub on every push (`.github/workflows/tests.yml`). **No test calls a model or the network.** AI answers come from fake transports that return fixed JSON, so every test is free and repeatable.
 
 All data in the tests is made-up: recipe names like `XX-bowl-v1`, case IDs like `X01`, and photos generated in memory.
 

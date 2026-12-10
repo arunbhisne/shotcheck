@@ -14,7 +14,7 @@ def test_generated_child_passes_and_has_the_design_layout():
     wf = child_workflow(S)
     assert check_workflow(wf, S) == []
     names = [n["name"] for n in wf["nodes"]]
-    for n in ("Case request", "Head QA", "Fixed path", "Chooser", "Rule Keeper", "Case file", "Couldn't check", *TOOL_NAMES):
+    for n in ("Case request", "Head QA", "Rules path", "Chooser", "Rule Keeper", "Case file", "Couldn't check", *TOOL_NAMES):
         assert n in names
     # the standard steps run inside start_case, so the Head QA comes right after the case request
     assert not {"Photo Prep", "Recipe Reader", "Photo Looker", "Comparer", "Case brief"} & set(names)
@@ -97,7 +97,7 @@ def test_a_case_that_uses_all_its_head_qa_time_still_gets_its_rules_path():
     from engine.head_qa_tools import BUDGET
     wf = child_workflow(S)
     assert wf["settings"]["executionTimeout"] - BUDGET["seconds"] >= 300
-    rules_path = next(n for n in wf["nodes"] if n["name"] == "Fixed path")
+    rules_path = next(n for n in wf["nodes"] if n["name"] == "Rules path")
     assert rules_path["parameters"]["options"]["timeout"] >= 300_000
 
 

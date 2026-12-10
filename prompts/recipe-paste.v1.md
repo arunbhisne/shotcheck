@@ -1,6 +1,6 @@
-# Recipe Paste Reader, version 1 (the "try it" page, before Step 1)
+# Recipe Paste Reader, version 1 (the New check page, before Step 1)
 
-Sees: recipe text a person pasted into the "try it" page, in any language and any layout (copied from a web page, a PDF or typed by hand). Writes it out as the structured fields every recipe in ShotCheck has, word for word. Code then checks that every ingredient name and step appears in the pasted text (`src/engine/live.py`, `paste_problems`), so nothing can be invented unseen.
+Sees: recipe text a person pasted into the New check page, in any language and any layout (copied from a web page, a PDF or typed by hand). Writes it out as the structured fields every recipe in ShotCheck has, word for word. Code then checks that every ingredient name and step appears in the pasted text (`src/engine/live.py`, `paste_problems`), so nothing can be invented unseen.
 
 It only copies; it doesn't judge visibility or anything about the photo. The photo is never sent. The person sees the result and can correct it before the check starts.
 

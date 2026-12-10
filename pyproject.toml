@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=9"]
+dev = ["pytest>=9", "ruff>=0.17"]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -30,3 +30,14 @@ engine = ["data/*.json"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "E9", "I", "B"]
+ignore = ["B905", "B904", "B008"]  # zip(strict=) on equal-length lists, re-raising user-facing errors, FastAPI's Body() defaults
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false

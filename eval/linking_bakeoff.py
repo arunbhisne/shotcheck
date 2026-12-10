@@ -7,8 +7,10 @@ Usage:  python eval/linking_bakeoff.py --look-run runs/RUN --sheets sheets/flash
 - B, linking by looking: one photo call answers, for a shuffled list of the recipe's foods,
   their lookalikes and 3 decoys, which numbered photo items each one is.
 Each design runs twice with the same-look groups on, then once with them off. A free
-reference row: fallback C ("check everything"). The first run also had a row for
-the old name matching; that code has since been deleted, so the row is gone.
+reference row: fallback C ("check everything").
+
+Result: A won and is the engine's Linker (`engine.core.link_items`). B's prompt stays in
+`prompts/link-look.v1.md` so this comparison can be rerun.
 
 What is measured is the watch list each design leaves: a real problem is missed when the
 linking hides it (the item or the food is no longer watched). The decision rule, written
@@ -212,7 +214,7 @@ def links_from_look(answer: dict, options: list[tuple[str, str, str]], sheet: di
 
 
 def real_problems(answer: dict, look: dict, wl: WordLists) -> list[dict]:
-    """The answer key's problems; an extra one is tied to the photo items that are that food (the old look's IDs, used only here)."""
+    """The answer key's problems; an extra one is tied to the photo items that are that food (by the item IDs of the saved blind looks)."""
     out = []
     for p in answer.get("problems", []):
         iid = p["ingredient_id"]

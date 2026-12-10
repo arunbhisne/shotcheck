@@ -89,9 +89,8 @@ def test_variant_cross_case_counts_the_expected_food_as_a_difference(tmp_path):
 def test_an_edited_photo_becomes_a_case_against_the_real_recipe(tmp_path):
     # a photo edited outside (an image AI) is checked against the real recipe. The AI steps must see
     # nothing but a neutral photo the size of the real one, with the real photo's paperwork; the base case is the real photo's
-    from PIL import Image
-
     import plant as plant_mod
+    from PIL import Image
 
     root = tmp_path / "test-set"
     (root / "recipes").mkdir(parents=True)

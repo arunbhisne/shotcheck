@@ -7,7 +7,7 @@ from PIL import Image as PILImage
 from engine.config import Settings
 from engine.core import TestSet
 from engine.fixed_path import run_fixed
-from engine.llm import LLM, Budget
+from engine.llm import LLM
 
 
 def plate_map(foods):

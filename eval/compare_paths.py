@@ -1,4 +1,4 @@
-"""The Head QA and the fixed path on the same cases, reported as photo-by-photo differences.
+"""The Head QA and the rules path on the same cases, reported as photo-by-photo differences.
 
 Usage:  python eval/compare_paths.py --run RUN
 
@@ -18,9 +18,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from score import fmt, score  # noqa: E402
+
 from engine.config import load_settings  # noqa: E402
 from engine.core import CaseStore, TestSet  # noqa: E402
-from score import fmt, score  # noqa: E402
 
 
 def _evidence(store: CaseStore, cid: str, path: str) -> list[dict]:
@@ -72,10 +73,10 @@ def compare_run(run: str, settings=None) -> dict:
 
 def report(o: dict) -> str:
     sh, sf = o["score_head_qa"], o["score_fixed"]
-    L = [f"# {o['run']}: the Head QA and the fixed path, photo by photo", "",
+    L = [f"# {o['run']}: the Head QA and the rules path, photo by photo", "",
          "No automatic bar: the reviewer reads the differences and decides whether the agent stays.", "",
          "## Both paths' numbers (full cost, cache hits charged at their original cost)", "",
-         "| | Head QA | Fixed path |", "|---|---|---|",
+         "| | Head QA | Rules path |", "|---|---|---|",
          f"| Catch rate, per problem | {sh['catch_rate']['text']} | {sf['catch_rate']['text']} |",
          f"| False alarms, per correct photo | {sh['false_alarm_photos']['text']} | {sf['false_alarm_photos']['text']} |",
          f"| Flags naming a food the reviewer didn't | {sh['wrong_flags']['k']} of {sh['wrong_flags']['n']} | {sf['wrong_flags']['k']} of {sf['wrong_flags']['n']} |",
@@ -90,7 +91,7 @@ def report(o: dict) -> str:
     for d in sorted(o["differences"], key=lambda d: (not d["planted"], d["case_id"])):
         tag = " (planted triage case)" if d["triage_case"] else (" (planted)" if d["planted"] else "")
         L += [f"### {d['case_id']}{tag}: differs in {', '.join(d['changed']) or 'nothing'}", "",
-              "| | Head QA | Fixed path |", "|---|---|---|"]
+              "| | Head QA | Rules path |", "|---|---|---|"]
         for k in ("focus", "looks", "hunts", "second_opinions", "verdicts", "flags"):
             fmtv = lambda v: "; ".join(v) if isinstance(v, list) else (", ".join(f"{a}: {b}" for a, b in v.items()) if isinstance(v, dict) else str(v))
             L.append(f"| {k.replace('_', ' ')} | {fmtv(d['head_qa'][k]) or '—'} | {fmtv(d['fixed'][k]) or '—'} |")

@@ -3,14 +3,13 @@
 import json
 import time
 
-import pytest
+from test_run_fixed import FakeAll, make_test_set
 
 from engine.config import Settings
 from engine.core import CaseStore
 from engine.head_qa_tools import BUDGET, BUDGET_CAP, SECONDS_NEEDED, SUBMIT_RESERVE, TOOL_NAMES, TOOL_SCHEMAS, HeadQASession, budget_for
-from engine.questions import WatchItem
 from engine.llm import LLM
-from test_run_fixed import FakeAll, make_test_set
+from engine.questions import WatchItem
 
 
 def setup(tmp_path, budget=10.0, case="X01", mode=None, start=True):
@@ -202,7 +201,7 @@ def test_state_survives_between_web_requests(tmp_path):
 def test_derived_mode_sets_the_verdict_from_the_evidence(tmp_path):
     sess, *_ = setup(tmp_path, mode="derived")
     sess.brief()
-    z = sess.call("zoom_check", {"watch_id": "W1", "region": "item:3", **R})
+    sess.call("zoom_check", {"watch_id": "W1", "region": "item:3", **R})
     r = sess.call("submit_verdicts", {"verdicts": json.dumps([{"watch_id": "W1", "sentence": "Basil on top, not in the recipe."}]), **R})
     assert r["result"] == "accepted"
     assert sess.store.load("X01", "verdicts.head_qa.json")[0]["verdict"] == "confirmed"

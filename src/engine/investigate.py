@@ -17,16 +17,36 @@ from typing import Any
 from PIL import Image as PILImage
 from PIL import ImageDraw
 
-from .core import box_to_pixels, seen_inside, sheet_row, word_lists
-from .trace import on_check
-from .llm import LLM, BudgetStop, CouldntCheck, Image, Request, Result, load_prompt
+from .core import box_to_pixels, seen_inside, sheet_row
+from .llm import LLM, Image, Request, Result, load_prompt
 from .questions import (
-    CANT, NONE, WatchItem, crop_box, decoys, decoys_clean, extra_options, hunt_tiles, identity_ask,
-    is_own_box, map_is_there, map_not_found, mirror_reading, mixture_parts, names_target, plate_area,
-    presence_ask, read_hunt, read_identity,
-    read_recipe_first, read_zoom, recipe_first_asks, recipe_first_row, resolve_region, settle_waiting,
+    CANT,
+    NONE,
+    WatchItem,
+    crop_box,
+    decoys,
+    decoys_clean,
+    extra_options,
+    hunt_tiles,
+    identity_ask,
+    is_own_box,
+    map_is_there,
+    map_not_found,
+    mirror_reading,
+    mixture_parts,
+    plate_area,
+    presence_ask,
+    read_hunt,
+    read_identity,
+    read_recipe_first,
+    read_zoom,
+    recipe_first_asks,
+    recipe_first_row,
+    resolve_region,
+    settle_waiting,
     target_options,
 )
+from .trace import on_check
 
 PROMPT_VERSION = "v1"
 MIN_CROP_SIDE = 384  # a very small close-up is enlarged to this short side
@@ -72,7 +92,7 @@ def _other(result: str) -> str:
 
 
 def _late(deadline: float | None, need: float = SECONDS_PER_ROUND) -> bool:
-    """True when a new round couldn't finish before Head QA's deadline. No deadline (the fixed path): never."""
+    """True when a new round couldn't finish before Head QA's deadline. No deadline (the rules path): never."""
     return deadline is not None and time.time() + need > deadline
 
 

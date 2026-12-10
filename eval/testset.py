@@ -113,8 +113,9 @@ def listing(root: Path) -> None:
 
 
 def import_inbox_cmd(root: Path) -> None:
-    from engine.llm import LLM
     from inbox import import_inbox
+
+    from engine.llm import LLM
 
     import_inbox(root, LLM(load_settings()))
 
