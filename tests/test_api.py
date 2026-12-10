@@ -123,3 +123,25 @@ def test_a_flag_seen_in_two_spots_shows_the_close_up_at_its_own_pin(tmp_path):
     st.save("Y01", "evidence/fixed.E3.json", {"box": [0, 0, 1000, 1000], "crop_image": "evidence/crop_whole.jpg"})
     crops = {i["flag"]["flag_id"]: i["crop"] for i in c.get("/api/review/R-8/items").json()["items"]}
     assert crops == {"F1": "evidence/crop_spot_one.jpg", "F2": "evidence/crop_whole.jpg"}
+
+
+def test_answers_saved_at_the_same_moment_are_all_kept(tmp_path):
+    """Each save reads the review file, adds one answer and writes it back; two at once used to drop one."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from engine.core import CaseStore
+    s, ts, c = client(tmp_path)
+    st = CaseStore(s.runs_dir, "R-7")
+    st.save("Y01", "case.json", {"case_id": "Y01", "photo": "photo_0001", "target_version": "XX-bowl-v1"})
+    post = lambda i: c.post(f"/api/review/R-7/Y01/F{i}", json={"decision": "reject" if i % 2 else "approve", "flag_key": f"extra:f{i}"})
+    with ThreadPoolExecutor(16) as pool:
+        assert all(r.status_code == 200 for r in pool.map(post, range(30)))
+    saved = json.loads((s.runs_dir / "R-7" / "review.json").read_text())["decisions"]
+    rejected = json.loads((s.private_dir / "review" / "rejected.json").read_text())["rejected"]
+    assert len(saved) == 30 and len(rejected) == 15
+
+
+def test_a_save_with_a_bad_seconds_value_is_still_saved(tmp_path):
+    s, ts, c = client(tmp_path)
+    assert c.post("/api/answer/X01", json={"verdict": "matches", "seconds": None}).json()["saved"]
+    assert c.post("/api/answer/X01", json={"verdict": "matches", "seconds": "abc"}).json()["saved"]

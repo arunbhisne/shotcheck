@@ -149,3 +149,44 @@ def test_tidy_name_drops_country_codes_and_footnote_marks():
     assert tidy_name("Salz*") == "Salz"
     assert tidy_name("BBQ sauce") == "BBQ sauce"
     assert tidy_name("Pak Choi") == "Pak Choi"
+
+
+def _live(tmp_path, **kw):
+    from engine.live import LiveChecks
+
+    make_test_set(tmp_path)
+    s = settings(tmp_path)
+    return LiveChecks(s, LLM(s, transport=FakeAll()), **kw)
+
+
+def test_the_first_check_after_start_up_runs_once_even_when_it_fails(tmp_path):
+    """create() used to queue the new check twice when no worker was running; a run that didn't end
+    'done' then ran again, paid for twice."""
+    runs = []
+
+    def fallback(cid, why):
+        runs.append(cid)
+        live.store.save(cid, "status.json", {"status": "couldnt_check", "why": "a step failed twice"})
+
+    live = _live(tmp_path, start_n8n=lambda cid: None, fallback=fallback)
+    cid = live.create(RECIPE, photo_bytes())["case_id"]
+    assert wait_done(live, cid)["state"] == "couldnt_check"
+    time.sleep(0.3)
+    assert runs == [cid]
+
+
+def test_after_a_restart_a_check_n8n_is_still_running_is_waited_for_not_started_again(tmp_path, monkeypatch):
+    import json
+    import threading
+
+    real_sleep = time.sleep
+    monkeypatch.setattr(time, "sleep", lambda s: real_sleep(min(s, 0.02)))
+    started = []
+    live = _live(tmp_path, start_n8n=lambda cid: started.append(cid) or {"execution_id": "1"})
+    (live.root / "cases.json").write_text(json.dumps({"cases": [{"case_id": "L001", "photo": "photo_live_001",
+                                                                  "target_version": "live-L001", "title": "made-up"}]}))
+    live.store.save("L001", "live.json", {"state": "running", "path": "head_qa", "n8n_execution": "7"})
+    threading.Timer(0.2, lambda: live.store.save("L001", "status.json", {"status": "done"})).start()
+    live.start()
+    assert wait_done(live, "L001")["state"] == "done"
+    assert started == [] and live.store.load("L001", "live.json")["n8n_execution"] == "7"

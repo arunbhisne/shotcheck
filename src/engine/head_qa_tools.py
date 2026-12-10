@@ -294,7 +294,9 @@ class HeadQASession:
 
     def _charge_agent(self, chars_in: int, chars_out: int) -> None:
         a = self.st["agent"]
-        p = self.llm.settings.prices.get(self.llm.settings.model_head_qa, {"input": 0, "output": 0})
+        prices = self.llm.settings.prices
+        # an unpriced model is charged at the dearest known price, so the money stop errs on the safe side
+        p = prices.get(self.llm.settings.model_head_qa) or max(prices.values(), key=lambda x: x["input"] + x["output"])
         factor = LOCATION_PRICE_FACTOR.get(HEAD_QA_LOCATION, 1.1)  # the agent's model runs on the US endpoint
         cost = factor * (chars_in / CHARS_PER_TOKEN * p["input"] + chars_out / CHARS_PER_TOKEN * p["output"]) / 1e6
         a["turns"] += 1

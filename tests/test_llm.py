@@ -285,3 +285,14 @@ def test_a_slow_or_unavailable_endpoint_counts_as_busy():
     t.fallback, t.pause, t.sticky_until, t.sticky_location = t.fallbacks[0][1], 0.0, 0.0, None
     _, usage = t.send(req(schema=None, parts=["hi"]))
     assert usage["location"] == "eu" and seen["timeout"] == CALL_TIMEOUT_MS
+
+
+def test_a_model_with_no_price_is_refused_before_any_paid_call(tmp_path):
+    """A paid answer used to arrive first and then fail on the price, so its spend never reached the ledger."""
+    s = make_settings(tmp_path)
+    t = FakeTransport([])
+    llm = LLM(s, transport=t)
+    with pytest.raises(CouldntCheck, match="no price"):
+        llm.generate(Request(purpose="t", model="gemini-unpriced", prompt_name="p", prompt_version="v1",
+                             system="s", parts=["x"], schema={"type": "object"}))
+    assert t.calls == 0 and llm.budget.spent() == 0 and llm.budget._reserved == 0

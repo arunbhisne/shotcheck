@@ -46,15 +46,25 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         """The live checks are their own small test set; every other run uses the test set."""
         return live.ts if run == LIVE_RUN else ts
     answers_file = s.test_set_dir / "answers" / "answers.json"
+    saving = threading.Lock()  # every read-change-write of a saved answer file holds it
+
+    def write_json(p: Path, data: dict) -> None:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(f".{p.name}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(p)
+
+    def seconds_of(body: dict) -> float:
+        try:
+            return round(float(body.get("seconds") or 0), 1)
+        except (TypeError, ValueError):
+            return 0.0
 
     def load_answers() -> dict:
         return json.loads(answers_file.read_text(encoding="utf-8")) if answers_file.exists() else {"answers": {}}
 
     def save_answers(data: dict) -> None:
-        answers_file.parent.mkdir(parents=True, exist_ok=True)
-        tmp = answers_file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        tmp.replace(answers_file)
+        write_json(answers_file, data)
 
     # ------------------------------------------------------------ pages
 
@@ -130,18 +140,19 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
             problems.append({"ingredient_text": text, "ingredient_id": ids[0] if ids else "other",
                              "kind": p.get("kind") if p.get("kind") in ("extra", "missing") else "extra",
                              "words": str(p.get("words", ""))[:300]})
-        data = load_answers()
-        prev = data["answers"].get(case_id)
-        secs = round(float(body.get("seconds", 0)), 1)
-        # the first answer's time is the by-hand baseline; later edits are kept apart
-        data["answers"][case_id] = {
-            "verdict": verdict, "problems": problems, "note": str(body.get("note", ""))[:500],
-            "seconds": prev["seconds"] if prev else secs,
-            "edit_seconds": round(float(prev.get("edit_seconds", 0)) + secs, 1) if prev else 0.0,
-            "first_at": prev.get("first_at", prev.get("at")) if prev else datetime.now(timezone.utc).isoformat(),
-            "at": datetime.now(timezone.utc).isoformat(),
-        }
-        save_answers(data)
+        secs = seconds_of(body)
+        with saving:
+            data = load_answers()
+            prev = data["answers"].get(case_id)
+            # the first answer's time is the by-hand baseline; later edits are kept apart
+            data["answers"][case_id] = {
+                "verdict": verdict, "problems": problems, "note": str(body.get("note", ""))[:500],
+                "seconds": prev["seconds"] if prev else secs,
+                "edit_seconds": round(float(prev.get("edit_seconds", 0)) + secs, 1) if prev else 0.0,
+                "first_at": prev.get("first_at", prev.get("at")) if prev else datetime.now(timezone.utc).isoformat(),
+                "at": datetime.now(timezone.utc).isoformat(),
+            }
+            save_answers(data)
         return {"saved": True, "problems": problems}
 
     # ------------------------------------------------------------ review page data (task 6)
@@ -312,20 +323,20 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         case = store.load(case_id, "case.json")
         if not case:
             raise HTTPException(404)
-        data = load_review(run)
         k = f"{case_id}/{flag_id}"
-        prev = data["decisions"].get(k)
-        data["decisions"][k] = {"decision": decision, "note": str(body.get("note", "")).strip()[:4000],
-                                "seconds": prev["seconds"] if prev else round(float(body.get("seconds", 0)), 1),
-                                "flag_key": body.get("flag_key", ""), "at": datetime.now(timezone.utc).isoformat()}
-        review_file(run).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        rej = load_rejected()
-        rej["rejected"] = [r for r in rej["rejected"] if not (r["run"] == run and r["case_id"] == case_id and r["flag_id"] == flag_id)]
-        if decision == "reject":
-            rej["rejected"].append({"run": run, "case_id": case_id, "flag_id": flag_id, "photo": case["photo"],
-                                    "target_version": case["target_version"], "flag_key": body.get("flag_key", "")})
-        rejected_file.parent.mkdir(parents=True, exist_ok=True)
-        rejected_file.write_text(json.dumps(rej, ensure_ascii=False, indent=1), encoding="utf-8")
+        with saving:
+            data = load_review(run)
+            prev = data["decisions"].get(k)
+            data["decisions"][k] = {"decision": decision, "note": str(body.get("note", "")).strip()[:4000],
+                                    "seconds": prev["seconds"] if prev else seconds_of(body),
+                                    "flag_key": body.get("flag_key", ""), "at": datetime.now(timezone.utc).isoformat()}
+            write_json(review_file(run), data)
+            rej = load_rejected()
+            rej["rejected"] = [r for r in rej["rejected"] if not (r["run"] == run and r["case_id"] == case_id and r["flag_id"] == flag_id)]
+            if decision == "reject":
+                rej["rejected"].append({"run": run, "case_id": case_id, "flag_id": flag_id, "photo": case["photo"],
+                                        "target_version": case["target_version"], "flag_key": body.get("flag_key", "")})
+            write_json(rejected_file, rej)
         return {"saved": True}
 
     # ------------------------------------------------------------ the engine for n8n

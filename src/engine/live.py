@@ -197,6 +197,7 @@ class LiveChecks:
         self._start_n8n = start_n8n or self._webhook
         self._fallback = fallback
         self._lock = threading.Lock()
+        self._qlock = threading.Lock()  # one worker, and each check queued once
         self._q: queue.Queue[str] = queue.Queue()
         self._worker: threading.Thread | None = None
 
@@ -242,22 +243,29 @@ class LiveChecks:
                     "planted": False, "source": f"live/{source}", "title": recipe["title"], "created_at": _now()}
             self._save_cases(cases + [case])
         self.store.save(cid, "live.json", {"state": "queued", "queued_at": _now(), "source": source})
-        self.start()
-        self._q.put(cid)
+        with self._qlock:
+            if not self._ensure_worker():  # a new worker queues every waiting check, this one included
+                self._q.put(cid)
         return case
 
     # ---- running, one at a time
 
     def start(self) -> None:
+        with self._qlock:
+            self._ensure_worker()
+
+    def _ensure_worker(self) -> bool:
+        """Start the worker if none is running, queueing every check a restart left waiting or half-way.
+        True if it started one. Call with _qlock held."""
         if self._worker and self._worker.is_alive():
-            return
-        # checks left half-way by a restart start again, in order
+            return False
         for c in self._cases():
             st = self.store.load(c["case_id"], "live.json") or {}
             if st.get("state") in ("queued", "running"):
                 self._q.put(c["case_id"])
         self._worker = threading.Thread(target=self._work, name="live-checks", daemon=True)
         self._worker.start()
+        return True
 
     def _set(self, cid: str, **kw) -> dict:
         st = {**(self.store.load(cid, "live.json") or {}), **kw}
@@ -268,7 +276,7 @@ class LiveChecks:
         seen: set[str] = set()
         while True:
             cid = self._q.get()
-            if cid in seen and (self.store.load(cid, "live.json") or {}).get("state") == "done":
+            if cid in seen:  # a check runs once per worker, whatever its outcome
                 continue
             seen.add(cid)
             try:
@@ -277,18 +285,23 @@ class LiveChecks:
                 self._set(cid, state="failed", why=f"{type(e).__name__}: {e}", finished_at=_now())
 
     def run_one(self, cid: str) -> None:
-        if self.llm.budget.spent() >= self.llm.budget.limit:
-            self._set(cid, state="failed", why="money_stop", finished_at=_now())
-            return
-        self._set(cid, state="running", started_at=_now())
-        started, why = None, "n8n isn't running, so the rules path checked this photo"
-        try:
-            started = self._start_n8n(cid)
-        except Exception as e:
-            started = None
-            why = f"The AI manager's workflow in n8n didn't answer ({type(e).__name__}), so the rules path checked this photo"
+        st = self.store.load(cid, "live.json") or {}
+        # the engine restarted while n8n was running this check: wait for that run instead of starting another
+        resumed = st.get("state") == "running" and st.get("path") == "head_qa" and bool(st.get("n8n_execution"))
+        started, why = (st, "") if resumed else (None, "n8n isn't running, so the rules path checked this photo")
+        if not resumed:
+            if self.llm.budget.spent() >= self.llm.budget.limit:
+                self._set(cid, state="failed", why="money_stop", finished_at=_now())
+                return
+            self._set(cid, state="running", started_at=_now())
+            try:
+                started = self._start_n8n(cid)
+            except Exception as e:
+                started = None
+                why = f"The AI manager's workflow in n8n didn't answer ({type(e).__name__}), so the rules path checked this photo"
         if started is not None:
-            self._set(cid, path="head_qa", n8n_execution=started.get("execution_id"), n8n_workflow=started.get("workflow_id"))
+            if not resumed:
+                self._set(cid, path="head_qa", n8n_execution=started.get("execution_id"), n8n_workflow=started.get("workflow_id"))
             t0 = time.monotonic()
             while time.monotonic() - t0 < WAIT_FOR_N8N_S:
                 if self._finished(cid):

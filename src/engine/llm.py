@@ -377,6 +377,8 @@ class LLM:
                     hit["cost_usd"], hit["seconds"], True, 0, key,
                 )
 
+        if req.model not in self.settings.prices:  # refuse before paying: an unpriced answer can't reach the ledger
+            raise CouldntCheck(f"{req.purpose}: no price for model {req.model!r}; add it to config.PRICES_PER_MTOK")
         errors: list[str] = []
         total_cost = 0.0
         total_seconds = 0.0
